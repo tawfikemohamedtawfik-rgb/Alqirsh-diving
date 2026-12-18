@@ -453,10 +453,58 @@
         <div id="fish-tip" class="text-[10px] text-slate-300/90 leading-relaxed border-t border-slate-700/50 pt-1.5"></div>
       </div>
 
+      <!-- 10-Day Interactive Forecast Selector -->
+      <div class="glass-soft rounded-2xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-sky-400"></i>
+            توقعات 10 أيام
+          </span>
+          <span id="selected-day-label" class="text-[10px] font-semibold text-rose-300">اليوم</span>
+        </div>
+        <div id="daily-strip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="daily-summary" class="hidden rounded-xl bg-slate-900/60 border border-slate-700/60 p-2 text-[10px] space-y-1.5">
+          <div class="flex items-center justify-between border-b border-slate-700/50 pb-1">
+            <span id="ds-title" class="font-bold text-white">--</span>
+            <span id="ds-cond" class="text-sky-300 font-semibold">--</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="rounded-lg bg-slate-800/60 p-1.5">
+              <div class="text-[9px] text-slate-400">العظمى / الصغرى</div>
+              <div id="ds-temp" dir="ltr" class="font-extrabold text-amber-300 font-num mt-0.5">-- / --</div>
+            </div>
+            <div class="rounded-lg bg-slate-800/60 p-1.5">
+              <div class="text-[9px] text-slate-400">أقصى رياح / هبّات</div>
+              <div id="ds-wind" class="font-extrabold text-sky-300 font-num mt-0.5">--</div>
+            </div>
+            <div class="rounded-lg bg-slate-800/60 p-1.5">
+              <div class="text-[9px] text-slate-400">أقصى موجة</div>
+              <div id="ds-wave" class="font-extrabold text-cyan-200 font-num mt-0.5">--</div>
+            </div>
+            <div class="rounded-lg bg-slate-800/60 p-1.5">
+              <div class="text-[9px] text-slate-400">الأمطار</div>
+              <div id="ds-rain" class="font-extrabold text-blue-300 font-num mt-0.5">-- مم</div>
+            </div>
+            <div class="rounded-lg bg-slate-800/60 p-1.5">
+              <div class="text-[9px] text-slate-400">الشروق</div>
+              <div id="ds-sunrise" class="font-extrabold text-yellow-200 font-num mt-0.5">--:--</div>
+            </div>
+            <div class="rounded-lg bg-slate-800/60 p-1.5">
+              <div class="text-[9px] text-slate-400">الغروب</div>
+              <div id="ds-sunset" class="font-extrabold text-orange-300 font-num mt-0.5">--:--</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[9px] pt-0.5">
+            <span id="ds-shore" class="font-bold text-slate-300">الشاطئ: --</span>
+            <span id="ds-boat" class="font-bold text-slate-300">المركب: --</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Chart -->
       <div class="glass-soft rounded-2xl p-2.5">
         <div class="flex items-center justify-between mb-1.5 px-1">
-          <span class="text-[11px] font-bold text-slate-200">توقعات 48 ساعة</span>
+          <span id="chart-title" class="text-[11px] font-bold text-slate-200">توقعات اليوم المختار (24 ساعة)</span>
           <span id="chart-metric-label" class="text-[10px] text-sky-300 font-semibold">الرياح</span>
         </div>
         <div class="relative h-32 w-full">
@@ -481,7 +529,7 @@
         <span id="timeline-label" class="font-bold text-white truncate">جاري تحديد الوقت...</span>
         <span id="timeline-offset" class="text-[10px] text-sky-300 font-num shrink-0">+0 س</span>
       </div>
-      <input id="timeline-slider" type="range" min="0" max="47" value="0" class="timeline-slider">
+      <input id="timeline-slider" type="range" min="0" max="239" value="0" class="timeline-slider">
     </div>
 
     <div class="hidden sm:flex items-center gap-1 shrink-0">
@@ -646,7 +694,8 @@
       tempUnit: 'C',
       windUnit: 'kmh',
       stationsData: {}, // id -> { lat, lng, hourly: {...} }
-      selectedPoint: { name: 'الإسكندرية', lat: 31.2018, lng: 29.9158, data: null, marine: null },
+      selectedDayIndex: 0,
+      selectedPoint: { name: 'الإسكندرية', lat: 31.2018, lng: 29.9158, data: null, daily: null, marine: null, marineDaily: null },
       cityMarkers: {},
       targetMarker: null,
       chart: null,
@@ -992,10 +1041,12 @@
       const lats = CITIES.map(c => c.lat).join(',');
       const lngs = CITIES.map(c => c.lng).join(',');
       const hourlyVars = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code';
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&hourly=${hourlyVars}&forecast_hours=48&timezone=auto`;
+      const dailyVars = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset';
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&hourly=${hourlyVars}&daily=${dailyVars}&forecast_days=10&timezone=auto`;
 
       const marineVars = 'wave_height,wave_direction,wave_period,sea_surface_temperature';
-      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lats}&longitude=${lngs}&hourly=${marineVars}&forecast_hours=48&timezone=auto`;
+      const marineDailyVars = 'wave_height_max,wave_direction_dominant,wave_period_max';
+      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lats}&longitude=${lngs}&hourly=${marineVars}&daily=${marineDailyVars}&forecast_days=10&timezone=auto`;
 
       try {
         const [res, marineRes] = await Promise.all([
@@ -1025,7 +1076,9 @@
               lng: city.lng,
               region: city.region,
               hourly: item.hourly,
-              marine: (mItem && mItem.hourly) ? mItem.hourly : null
+              daily: item.daily || null,
+              marine: (mItem && mItem.hourly) ? mItem.hourly : null,
+              marineDaily: (mItem && mItem.daily) ? mItem.daily : null
             };
           }
         });
@@ -1039,7 +1092,7 @@
         // Populate initial Alexandria point
         const alex = state.stationsData.alexandria;
         if (alex && !state.selectedPoint.data) {
-          state.selectedPoint = { name: alex.name, lat: alex.lat, lng: alex.lng, data: alex.hourly, marine: alex.marine };
+          state.selectedPoint = { name: alex.name, lat: alex.lat, lng: alex.lng, data: alex.hourly, daily: alex.daily, marine: alex.marine, marineDaily: alex.marineDaily };
           placeTargetPin(alex.lat, alex.lng);
           renderSheet();
           openSheet();
@@ -1064,7 +1117,9 @@
         lat,
         lng,
         data: null,
-        marine: null
+        daily: null,
+        marine: null,
+        marineDaily: null
       };
       document.getElementById('sheet-title').textContent = state.selectedPoint.name;
       document.getElementById('sheet-coords').textContent = `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
@@ -1073,9 +1128,11 @@
       openSheet();
 
       const hourlyVars = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code';
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=${hourlyVars}&forecast_hours=48&timezone=auto`;
+      const dailyVars = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset';
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=${hourlyVars}&daily=${dailyVars}&forecast_days=10&timezone=auto`;
       const marineVars = 'wave_height,wave_direction,wave_period,sea_surface_temperature';
-      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=${marineVars}&forecast_hours=48&timezone=auto`;
+      const marineDailyVars = 'wave_height_max,wave_direction_dominant,wave_period_max';
+      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=${marineVars}&daily=${marineDailyVars}&forecast_days=10&timezone=auto`;
 
       try {
         const [res, mRes] = await Promise.all([
@@ -1085,15 +1142,19 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         let marineHourly = null;
+        let marineDaily = null;
         if (mRes && mRes.ok) {
           try {
             const mJson = await mRes.json();
             if (mJson && mJson.hourly) marineHourly = mJson.hourly;
+            if (mJson && mJson.daily) marineDaily = mJson.daily;
           } catch (e) {}
         }
         if (json && json.hourly) {
           state.selectedPoint.data = json.hourly;
+          state.selectedPoint.daily = json.daily || null;
           state.selectedPoint.marine = marineHourly;
+          state.selectedPoint.marineDaily = marineDaily;
           renderSheet();
         }
       } catch (err) {
@@ -1150,7 +1211,7 @@
             const data = state.stationsData[city.id]?.hourly || null;
             if (data) {
               placeTargetPin(city.lat, city.lng);
-              state.selectedPoint = { name: city.name, lat: city.lat, lng: city.lng, data, marine: state.stationsData[city.id]?.marine || null };
+              state.selectedPoint = { name: city.name, lat: city.lat, lng: city.lng, data, daily: state.stationsData[city.id]?.daily || null, marine: state.stationsData[city.id]?.marine || null, marineDaily: state.stationsData[city.id]?.marineDaily || null };
               renderSheet();
               openSheet();
             } else {
@@ -1261,8 +1322,124 @@
         .join('');
       document.getElementById('fish-tip').textContent = sInfo.tip;
 
-      renderChart(h, m);
-      renderHourlyStrip(h, i);
+      // Sync selectedDayIndex from current hour index
+      const totalDays = pt.daily?.time?.length || Math.ceil(h.time.length / 24);
+      state.selectedDayIndex = Math.min(Math.floor(i / 24), Math.max(0, totalDays - 1));
+      renderDailyStrip(pt.daily, pt.marineDaily, state.selectedDayIndex);
+      renderDailySummary(pt.daily, pt.marineDaily, state.selectedDayIndex);
+
+      renderChart(h, m, state.selectedDayIndex);
+      renderHourlyStrip(h, i, state.selectedDayIndex);
+    }
+
+    function formatDayLabel(isoDate, idx) {
+      if (idx === 0) return 'اليوم';
+      if (idx === 1) return 'غداً';
+      try {
+        const d = new Date(isoDate + 'T12:00:00');
+        return d.toLocaleDateString('ar-EG', { weekday: 'short' });
+      } catch (e) {
+        return isoDate.slice(5);
+      }
+    }
+
+    function formatDayDate(isoDate) {
+      try {
+        const d = new Date(isoDate + 'T12:00:00');
+        return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+      } catch (e) {
+        return isoDate.slice(5);
+      }
+    }
+
+    function formatSunTime(isoStr) {
+      if (!isoStr) return '--:--';
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+      } catch (e) {
+        return isoStr.slice(11, 16);
+      }
+    }
+
+    function renderDailyStrip(daily, marineDaily, activeDay) {
+      const strip = document.getElementById('daily-strip');
+      if (!daily || !daily.time || !daily.time.length) {
+        strip.innerHTML = '<div class="text-[10px] text-slate-400">بيانات 10 أيام غير متوفرة حالياً</div>';
+        return;
+      }
+      let html = '';
+      for (let dIdx = 0; dIdx < daily.time.length; dIdx++) {
+        const isActive = dIdx === activeDay;
+        const wMax = daily.wind_speed_10m_max?.[dIdx] || 0;
+        const gMax = daily.wind_gusts_10m_max?.[dIdx] || wMax;
+        const rSum = daily.precipitation_sum?.[dIdx] || 0;
+        const wvMax = marineDaily?.wave_height_max?.[dIdx];
+        const hasWv = wvMax !== null && wvMax !== undefined && !Number.isNaN(wvMax);
+        const suit = evaluateFishing(wMax, gMax, hasWv ? wvMax : null, rSum);
+        const dotColor = suit.boat.level === 'good' ? 'bg-emerald-400' : (suit.boat.level === 'warn' ? 'bg-amber-400' : 'bg-rose-500');
+
+        html += `<button type="button" data-day="${dIdx}" class="day-chip shrink-0 w-[68px] px-2 py-1.5 rounded-xl border text-center transition ${
+          isActive ? 'bg-rose-500/25 border-rose-400 text-white' : 'bg-slate-900/50 border-slate-700/60 text-slate-300 hover:border-slate-500'
+        }">
+          <div class="flex items-center justify-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+            <span class="text-[10px] font-bold truncate">${formatDayLabel(daily.time[dIdx], dIdx)}</span>
+          </div>
+          <div class="text-[9px] text-slate-400 font-num">${formatDayDate(daily.time[dIdx])}</div>
+          <div dir="ltr" class="text-[10px] font-extrabold font-num mt-0.5 text-amber-200">${fmtTemp(daily.temperature_2m_max?.[dIdx])}/${fmtTemp(daily.temperature_2m_min?.[dIdx])}</div>
+          <div class="text-[9px] font-num text-cyan-300 mt-0.5">${hasWv ? wvMax.toFixed(1) + ' م' : Math.round(convertWindVal(wMax)) + ' ' + windUnitLabel()}</div>
+        </button>`;
+      }
+      strip.innerHTML = html;
+      strip.querySelectorAll('.day-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const day = Number(btn.getAttribute('data-day'));
+          const targetHour = day * 24 + (day === 0 ? (state.hourIndex % 24) : 12);
+          const maxIdx = Math.max(0, (state.selectedPoint.data?.time?.length || 240) - 1);
+          state.hourIndex = Math.min(targetHour, maxIdx);
+          state.selectedDayIndex = day;
+          document.getElementById('timeline-slider').value = state.hourIndex;
+          onHourChanged();
+        });
+      });
+    }
+
+    function renderDailySummary(daily, marineDaily, dIdx) {
+      const box = document.getElementById('daily-summary');
+      if (!daily || !daily.time || !daily.time[dIdx]) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const dayLabel = `${formatDayLabel(daily.time[dIdx], dIdx)} · ${formatDayDate(daily.time[dIdx])}`;
+      document.getElementById('selected-day-label').textContent = dayLabel;
+      document.getElementById('ds-title').textContent = `ملخص ${dayLabel}`;
+      document.getElementById('ds-cond').textContent = WMO_CODES[daily.weather_code?.[dIdx]] || 'مستقر';
+      document.getElementById('ds-temp').textContent = `${fmtTemp(daily.temperature_2m_max?.[dIdx])} / ${fmtTemp(daily.temperature_2m_min?.[dIdx])}`;
+
+      const wMax = daily.wind_speed_10m_max?.[dIdx] || 0;
+      const gMax = daily.wind_gusts_10m_max?.[dIdx] || wMax;
+      document.getElementById('ds-wind').textContent = `${Math.round(convertWindVal(wMax))} / ${Math.round(convertWindVal(gMax))} ${windUnitLabel()}`;
+
+      const wvMax = marineDaily?.wave_height_max?.[dIdx];
+      const hasWv = wvMax !== null && wvMax !== undefined && !Number.isNaN(wvMax);
+      document.getElementById('ds-wave').textContent = hasWv ? `${wvMax.toFixed(2)} م` : 'داخلي';
+
+      const rSum = daily.precipitation_sum?.[dIdx] || 0;
+      document.getElementById('ds-rain').textContent = `${rSum.toFixed(1)} مم`;
+      document.getElementById('ds-sunrise').textContent = formatSunTime(daily.sunrise?.[dIdx]);
+      document.getElementById('ds-sunset').textContent = formatSunTime(daily.sunset?.[dIdx]);
+
+      const suit = evaluateFishing(wMax, gMax, hasWv ? wvMax : null, rSum);
+      const badgeText = (s) => s.level === 'good' ? 'مناسب ✓' : (s.level === 'warn' ? 'بحذر ⚠' : 'غير مناسب ✕');
+      const badgeCls = (s) => s.level === 'good' ? 'font-bold text-emerald-300' : (s.level === 'warn' ? 'font-bold text-amber-300' : 'font-bold text-rose-300');
+      const shoreEl = document.getElementById('ds-shore');
+      const boatEl = document.getElementById('ds-boat');
+      shoreEl.textContent = `الشاطئ: ${badgeText(suit.shore)}`;
+      shoreEl.className = badgeCls(suit.shore);
+      boatEl.textContent = `المركب: ${badgeText(suit.boat)}`;
+      boatEl.className = badgeCls(suit.boat);
     }
 
     function detectWaterRegion(lat, lng, name, hasWave) {
@@ -1333,43 +1510,45 @@
       }
     }
 
-    function renderChart(h, m) {
+    function renderChart(h, m, dayIdx = 0) {
       const ctxChart = document.getElementById('forecast-chart').getContext('2d');
-      const labels = h.time.map((t, idx) => idx % 3 === 0 ? t.slice(11, 16) : '');
+      const start = Math.max(0, dayIdx * 24);
+      const end = Math.min(h.time.length, start + 24);
+      const times = h.time.slice(start, end);
+      const labels = times.map((t, idx) => idx % 3 === 0 ? t.slice(11, 16) : '');
 
       let data = [];
       let color = '#38bdf8';
       let label = LAYER_META[state.layer].label;
 
       if (state.layer === 'wind') {
-        data = h.wind_speed_10m.map(v => Number(convertWindVal(v).toFixed(1)));
+        data = h.wind_speed_10m.slice(start, end).map(v => Number(convertWindVal(v).toFixed(1)));
         color = '#38bdf8';
         label = `الرياح (${windUnitLabel()})`;
       } else if (state.layer === 'temp') {
-        data = h.temperature_2m.map(v => state.tempUnit === 'F' ? Number((v * 9 / 5 + 32).toFixed(1)) : v);
+        data = h.temperature_2m.slice(start, end).map(v => state.tempUnit === 'F' ? Number((v * 9 / 5 + 32).toFixed(1)) : v);
         color = '#fb923c';
         label = `الحرارة (°${state.tempUnit})`;
       } else if (state.layer === 'rain') {
-        data = h.precipitation;
+        data = h.precipitation.slice(start, end);
         color = '#60a5fa';
         label = 'الأمطار (مم)';
       } else if (state.layer === 'clouds') {
-        data = h.cloud_cover;
+        data = h.cloud_cover.slice(start, end);
         color = '#cbd5e1';
         label = 'الغيوم (%)';
       } else if (state.layer === 'pressure') {
-        data = h.pressure_msl;
+        data = h.pressure_msl.slice(start, end);
         color = '#34d399';
         label = 'الضغط (hPa)';
       } else if (state.layer === 'waves') {
-        data = (m && m.wave_height && m.wave_height.length) ? m.wave_height : h.time.map(() => 0);
+        data = (m && m.wave_height && m.wave_height.length) ? m.wave_height.slice(start, end) : times.map(() => 0);
         color = '#22d3ee';
         label = 'ارتفاع الأمواج (م)';
       }
 
       document.getElementById('chart-metric-label').textContent = label;
-
-      const pointRadii = h.time.map((_, idx) => idx === state.hourIndex ? 5 : 0);
+      const pointRadii = times.map((_, idx) => (start + idx) === state.hourIndex ? 5 : 0);
 
       if (state.chart) state.chart.destroy();
       state.chart = new Chart(ctxChart, {
@@ -1409,10 +1588,12 @@
       });
     }
 
-    function renderHourlyStrip(h, activeIdx) {
+    function renderHourlyStrip(h, activeIdx, dayIdx = 0) {
       const strip = document.getElementById('hourly-strip');
       let html = '';
-      for (let idx = 0; idx < Math.min(24, h.time.length); idx += 2) {
+      const start = Math.max(0, dayIdx * 24);
+      const end = Math.min(h.time.length, start + 24);
+      for (let idx = start; idx < end; idx += 2) {
         const isActive = idx === activeIdx || idx + 1 === activeIdx;
         html += `<button type="button" data-hour="${idx}" class="hour-chip shrink-0 px-2.5 py-1.5 rounded-xl border text-center transition ${
           isActive ? 'bg-rose-500/25 border-rose-400 text-white' : 'glass-soft border-transparent text-slate-300 hover:border-slate-500'
@@ -1480,7 +1661,11 @@
       const sample = state.stationsData.alexandria?.hourly || state.selectedPoint.data;
       const iso = sample?.time?.[state.hourIndex];
       document.getElementById('timeline-label').textContent = iso ? formatArabicDateTime(iso) : 'جاهز للتشغيل';
-      document.getElementById('timeline-offset').textContent = `+${state.hourIndex} س`;
+      const sliderEl = document.getElementById('timeline-slider');
+      const maxH = (sample?.time?.length || 240) - 1;
+      sliderEl.max = maxH;
+      const dayNum = Math.floor(state.hourIndex / 24);
+      document.getElementById('timeline-offset').textContent = dayNum === 0 ? `اليوم (+${state.hourIndex} س)` : `يوم ${dayNum + 1}`;
     }
 
     function onHourChanged() {
@@ -1502,7 +1687,7 @@
       }
       if (state.isPlaying) {
         state.playTimer = setInterval(() => {
-          state.hourIndex = (state.hourIndex + 1) % 48;
+          const maxH = state.selectedPoint.data?.time?.length || 240; state.hourIndex = (state.hourIndex + 1) % maxH;
           document.getElementById('timeline-slider').value = state.hourIndex;
           onHourChanged();
         }, 900);
@@ -1675,13 +1860,13 @@
     });
 
     document.getElementById('btn-prev-hour').addEventListener('click', () => {
-      state.hourIndex = (state.hourIndex - 1 + 48) % 48;
+      const maxH = state.selectedPoint.data?.time?.length || 240; state.hourIndex = (state.hourIndex - 1 + maxH) % maxH;
       document.getElementById('timeline-slider').value = state.hourIndex;
       onHourChanged();
     });
 
     document.getElementById('btn-next-hour').addEventListener('click', () => {
-      state.hourIndex = (state.hourIndex + 1) % 48;
+      const maxH = state.selectedPoint.data?.time?.length || 240; state.hourIndex = (state.hourIndex + 1) % maxH;
       document.getElementById('timeline-slider').value = state.hourIndex;
       onHourChanged();
     });
