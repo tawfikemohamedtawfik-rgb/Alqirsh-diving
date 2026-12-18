@@ -231,7 +231,7 @@
     <!-- Action Buttons -->
     <div class="flex items-center gap-1.5 pointer-events-auto shrink-0">
       <button id="btn-install" type="button" title="تثبيت التطبيق"
-              class="hidden glass px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-bold text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/20 transition">
+              class="glass px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-bold text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/20 transition">
         <i data-lucide="download" class="w-3.5 h-3.5"></i>
         <span class="hidden sm:inline">تثبيت</span>
       </button>
@@ -1899,20 +1899,35 @@
     // PWA Install Prompt & Service Worker Registration
     let deferredInstallPrompt = null;
     const installBtn = document.getElementById('btn-install');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isStandalone && installBtn) {
+      installBtn.classList.add('hidden');
+    }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (installBtn) installBtn.classList.remove('hidden');
+      if (installBtn && !isStandalone) installBtn.classList.remove('hidden');
     });
 
     if (installBtn) {
       installBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        installBtn.classList.add('hidden');
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (outcome === 'accepted') {
+            installBtn.classList.add('hidden');
+          }
+        } else {
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+          showToast(
+            isIOS
+              ? 'لتثبيت التطبيق على آيفون: اضغط زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".'
+              : 'لتثبيت التطبيق: اضغط قائمة الثلاث نقاط ⋮ أعلى Chrome ثم اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".'
+          );
+        }
       });
     }
 
