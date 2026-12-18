@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#080d18">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="القرش للغوص">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>القرش لمعدات الغوص — خريطة الطقس والرياح والأمواج</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #080d18;
+      color: #f1f5f9;
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-num {
+      font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #0b1220;
+    }
+
+    #weather-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 400;
+      pointer-events: none;
+    }
+
+    .glass {
+      background: rgba(12, 19, 34, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-soft {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    /* City Markers */
+    .city-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(11, 18, 32, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .city-pill:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: #38bdf8;
+    }
+
+    .city-pill .val {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+    }
+
+    /* Selected Pin */
+    .target-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: rgba(244, 63, 94, 0.88);
+      box-shadow: 0 0 0 6px rgba(244, 63, 94, 0.28), 0 4px 14px rgba(0, 0, 0, 0.5);
+      animation: pulsePin 2s infinite;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes pulsePin {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55), 0 4px 14px rgba(0, 0, 0, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0), 0 4px 14px rgba(0, 0, 0, 0.5); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0), 0 4px 14px rgba(0, 0, 0, 0.5); }
+    }
+
+    /* Custom Scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Range Slider */
+    input[type="range"].timeline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f43f5e;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+      cursor: pointer;
+    }
+
+    input[type="range"].timeline-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f43f5e;
+      border: 2.5px solid #fff;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+      cursor: pointer;
+    }
+
+    /* Leaflet Overrides */
+    .leaflet-control-attribution {
+      background: rgba(8, 13, 24, 0.65) !important;
+      color: rgba(203, 213, 225, 0.65) !important;
+      font-size: 9px !important;
+      border-radius: 6px 0 0 0;
+      padding: 1px 6px !important;
+    }
+    .leaflet-control-attribution a {
+      color: rgba(125, 211, 252, 0.85) !important;
+    }
+    .leaflet-bottom.leaflet-right {
+      bottom: 84px;
+    }
+    @media (min-width: 768px) {
+      .leaflet-bottom.leaflet-right {
+        bottom: 92px;
+      }
+    }
+
+    /* Bottom sheet transitions */
+    #detail-sheet {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    #detail-sheet.sheet-closed {
+      transform: translateY(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #detail-sheet.sheet-open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <canvas id="weather-canvas"></canvas>
+
+  <!-- Top Bar -->
+  <header class="fixed top-3 inset-x-3 z-[600] flex items-center gap-2 pointer-events-none">
+    <!-- Brand -->
+    <div class="glass pointer-events-auto flex items-center gap-2 px-3 py-2 rounded-2xl shrink-0">
+      <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-rose-500 to-orange-400 flex items-center justify-center shadow-lg">
+        <i data-lucide="wind" class="w-4 h-4 text-white"></i>
+      </div>
+      <div class="leading-tight hidden sm:block">
+        <div class="text-xs sm:text-sm font-extrabold tracking-tight text-white">القرش لمعدات الغوص</div>
+        <div class="text-[10px] text-slate-300/80">خريطة الطقس</div>
+      </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="relative flex-1 max-w-md pointer-events-auto">
+      <div class="glass flex items-center gap-2 px-3 py-2 rounded-2xl">
+        <i data-lucide="search" class="w-4 h-4 text-slate-300 shrink-0"></i>
+        <input id="search-input" type="text" placeholder="ابحث عن مدينة أو اختر من القائمة..." autocomplete="off"
+               class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 outline-none">
+        <button id="search-clear" type="button" title="مسح البحث" class="hidden text-slate-400 hover:text-white p-0.5">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div id="search-results" class="hidden glass absolute top-full mt-2 inset-x-0 rounded-2xl max-h-64 overflow-y-auto p-1.5 z-[700]"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-1.5 pointer-events-auto shrink-0">
+      <button id="btn-install" type="button" title="تثبيت التطبيق"
+              class="hidden glass px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-bold text-emerald-300 border-emerald-400/40 hover:bg-emerald-500/20 transition">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">تثبيت</span>
+      </button>
+      <button id="btn-locate" type="button" title="موقعي الحالي"
+              class="glass w-9 h-9 rounded-2xl flex items-center justify-center text-slate-200 hover:text-sky-300 hover:border-sky-400/50 transition">
+        <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-units" type="button" title="إعدادات الوحدات"
+              class="glass px-2.5 h-9 rounded-2xl flex items-center gap-1 text-xs font-bold text-slate-100 hover:text-sky-300 transition font-num">
+        <span id="unit-badge" dir="ltr">°C</span>
+      </button>
+      <button id="btn-refresh" type="button" title="تحديث البيانات"
+              class="glass w-9 h-9 rounded-2xl flex items-center justify-center text-slate-200 hover:text-emerald-300 transition">
+        <i data-lucide="refresh-cw" class="w-4 h-4" id="refresh-icon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Units Popover -->
+  <div id="units-menu" class="hidden fixed top-16 left-3 z-[750] glass rounded-2xl p-3 w-56 text-xs">
+    <div class="font-bold text-slate-200 mb-2">وحدة الحرارة</div>
+    <div class="grid grid-cols-2 gap-1.5 mb-3">
+      <button type="button" data-temp-unit="C" class="unit-temp-btn py-1.5 rounded-xl font-bold border border-transparent transition">°C مئوية</button>
+      <button type="button" data-temp-unit="F" class="unit-temp-btn py-1.5 rounded-xl font-bold border border-transparent transition">°F فهرنهايت</button>
+    </div>
+    <div class="font-bold text-slate-200 mb-2">وحدة الرياح</div>
+    <div class="grid grid-cols-3 gap-1">
+      <button type="button" data-wind-unit="kmh" class="unit-wind-btn py-1.5 rounded-xl font-bold border border-transparent transition">كم/س</button>
+      <button type="button" data-wind-unit="kt" class="unit-wind-btn py-1.5 rounded-xl font-bold border border-transparent transition">عقدة</button>
+      <button type="button" data-wind-unit="ms" class="unit-wind-btn py-1.5 rounded-xl font-bold border border-transparent transition">م/ث</button>
+    </div>
+  </div>
+
+  <!-- Layer Switcher (Side Rail like Windy) -->
+  <aside class="fixed top-20 left-3 z-[600] flex flex-col gap-1.5">
+    <button type="button" data-layer="wind" class="layer-btn glass w-11 h-11 sm:w-auto sm:h-10 sm:px-3 rounded-2xl flex items-center justify-center sm:justify-start gap-2 text-xs font-bold transition" title="الرياح">
+      <i data-lucide="wind" class="w-4 h-4 shrink-0"></i>
+      <span class="hidden sm:inline">الرياح</span>
+    </button>
+    <button type="button" data-layer="temp" class="layer-btn glass w-11 h-11 sm:w-auto sm:h-10 sm:px-3 rounded-2xl flex items-center justify-center sm:justify-start gap-2 text-xs font-bold transition" title="الحرارة">
+      <i data-lucide="thermometer" class="w-4 h-4 shrink-0"></i>
+      <span class="hidden sm:inline">الحرارة</span>
+    </button>
+    <button type="button" data-layer="rain" class="layer-btn glass w-11 h-11 sm:w-auto sm:h-10 sm:px-3 rounded-2xl flex items-center justify-center sm:justify-start gap-2 text-xs font-bold transition" title="الأمطار">
+      <i data-lucide="cloud-rain" class="w-4 h-4 shrink-0"></i>
+      <span class="hidden sm:inline">الأمطار</span>
+    </button>
+    <button type="button" data-layer="clouds" class="layer-btn glass w-11 h-11 sm:w-auto sm:h-10 sm:px-3 rounded-2xl flex items-center justify-center sm:justify-start gap-2 text-xs font-bold transition" title="الغيوم">
+      <i data-lucide="cloud" class="w-4 h-4 shrink-0"></i>
+      <span class="hidden sm:inline">الغيوم</span>
+    </button>
+    <button type="button" data-layer="pressure" class="layer-btn glass w-11 h-11 sm:w-auto sm:h-10 sm:px-3 rounded-2xl flex items-center justify-center sm:justify-start gap-2 text-xs font-bold transition" title="الضغط الجوي">
+      <i data-lucide="gauge" class="w-4 h-4 shrink-0"></i>
+      <span class="hidden sm:inline">الضغط</span>
+    </button>
+    <button type="button" data-layer="waves" class="layer-btn glass w-11 h-11 sm:w-auto sm:h-10 sm:px-3 rounded-2xl flex items-center justify-center sm:justify-start gap-2 text-xs font-bold transition" title="ارتفاع الأمواج">
+      <i data-lucide="waves" class="w-4 h-4 shrink-0"></i>
+      <span class="hidden sm:inline">الأمواج</span>
+    </button>
+  </aside>
+
+  <!-- Zoom Controls & Status Badge -->
+  <div class="fixed top-20 right-3 z-[600] flex flex-col gap-1.5 items-end">
+    <div id="status-badge" class="glass px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">
+      <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="status-text">جاري التحميل...</span>
+    </div>
+    <div class="flex flex-col gap-1">
+      <button id="btn-zoom-in" type="button" title="تكبير" class="glass w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-white transition">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-zoom-out" type="button" title="تصغير" class="glass w-9 h-9 rounded-xl flex items-center justify-center text-slate-200 hover:text-white transition">
+        <i data-lucide="minus" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <button id="btn-toggle-particles" type="button" title="إظهار أو إخفاء حركة الرياح" class="glass w-9 h-9 rounded-xl flex items-center justify-center text-sky-300 transition">
+      <i data-lucide="waves" class="w-4 h-4"></i>
+    </button>
+    <button id="btn-open-sheet" type="button" title="عرض تفاصيل النقطة المختارة" class="hidden glass w-9 h-9 rounded-xl flex items-center justify-center text-rose-300 transition">
+      <i data-lucide="chevron-up" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- Error / Toast Banner -->
+  <div id="toast-banner" class="hidden fixed top-[68px] left-1/2 -translate-x-1/2 z-[800] glass px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-semibold text-white border-rose-400/40 max-w-[92vw]">
+    <span id="toast-text"></span>
+    <button id="toast-retry" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-[11px] font-bold">إعادة المحاولة</button>
+  </div>
+
+  <!-- Color Scale Legend -->
+  <div class="fixed bottom-[94px] sm:bottom-[86px] left-3 z-[550] glass rounded-xl px-2.5 py-1.5 w-44 sm:w-52">
+    <div class="flex items-center justify-between text-[10px] text-slate-300 mb-1">
+      <span id="legend-title" class="font-bold">الرياح (كم/س)</span>
+      <span id="legend-range" dir="ltr" class="font-num text-slate-400">0 — 60</span>
+    </div>
+    <div id="legend-bar" class="h-2 rounded-full w-full"></div>
+    <div id="legend-ticks" dir="ltr" class="flex justify-between text-[9px] text-slate-300/80 font-num mt-0.5"></div>
+  </div>
+
+  <!-- Point Forecast Bottom Sheet -->
+  <section id="detail-sheet" class="sheet-closed fixed bottom-[84px] sm:bottom-[76px] right-3 left-3 sm:left-auto sm:w-[400px] z-[650] glass rounded-3xl overflow-hidden flex flex-col max-h-[68vh]">
+    <!-- Sheet Header -->
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/50">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+          <h2 id="sheet-title" class="text-sm sm:text-base font-extrabold text-white truncate">الإسكندرية</h2>
+        </div>
+        <p id="sheet-coords" class="text-[10px] text-slate-400 font-num mt-0.5">31.2018° N, 29.9158° E</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="text-left">
+          <div id="sheet-temp" dir="ltr" class="text-xl font-extrabold text-white font-num leading-none">--°</div>
+          <div id="sheet-condition" class="text-[10px] text-sky-300 mt-0.5">--</div>
+        </div>
+        <button id="btn-close-sheet" type="button" title="إغلاق" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="p-3.5 overflow-y-auto no-scrollbar space-y-3">
+      <!-- Current Hour KPI Grid -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="glass-soft rounded-2xl p-2 flex flex-col items-center">
+          <div class="flex items-center gap-1 text-[10px] text-slate-400">
+            <svg id="wind-compass" class="w-3.5 h-3.5 text-sky-400 transition-transform duration-300" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L19 21L12 17L5 21L12 2Z"/>
+            </svg>
+            <span>الرياح</span>
+          </div>
+          <div id="kpi-wind" class="text-xs font-extrabold text-white font-num mt-0.5">--</div>
+          <div id="kpi-wind-dir" class="text-[9px] text-sky-300">--</div>
+        </div>
+
+        <div class="glass-soft rounded-2xl p-2">
+          <div class="text-[10px] text-slate-400">هبّات الرياح</div>
+          <div id="kpi-gust" class="text-xs font-extrabold text-white font-num mt-0.5">--</div>
+          <div id="kpi-feels" class="text-[9px] text-slate-400 font-num">المحسوسة: --</div>
+        </div>
+
+        <div class="glass-soft rounded-2xl p-2">
+          <div class="text-[10px] text-slate-400">الرطوبة</div>
+          <div id="kpi-humidity" class="text-xs font-extrabold text-white font-num mt-0.5">--%</div>
+          <div id="kpi-clouds" class="text-[9px] text-slate-400 font-num">غيوم: --%</div>
+        </div>
+
+        <div class="glass-soft rounded-2xl p-2">
+          <div class="text-[10px] text-slate-400">الأمطار</div>
+          <div id="kpi-rain" class="text-xs font-extrabold text-sky-300 font-num mt-0.5">-- مم</div>
+        </div>
+
+        <div class="glass-soft rounded-2xl p-2">
+          <div class="text-[10px] text-slate-400">الضغط الجوي</div>
+          <div id="kpi-pressure" class="text-xs font-extrabold text-emerald-300 font-num mt-0.5">-- hPa</div>
+        </div>
+
+        <div class="glass-soft rounded-2xl p-2">
+          <div class="text-[10px] text-slate-400">التوقيت المختار</div>
+          <div id="kpi-time" class="text-[11px] font-extrabold text-amber-300 font-num mt-0.5">--:--</div>
+        </div>
+      </div>
+
+      <!-- Marine Waves Row -->
+      <div class="glass-soft rounded-2xl p-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
+            <i data-lucide="waves" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] text-slate-400">ارتفاع الأمواج</div>
+            <div id="kpi-wave" class="text-sm font-extrabold text-cyan-200 font-num leading-tight">--</div>
+          </div>
+        </div>
+        <div class="text-left shrink-0 space-y-0.5">
+          <div id="kpi-wave-meta" class="text-[10px] text-slate-300 font-num">الفترة: --</div>
+          <div id="kpi-sst" class="text-[10px] text-sky-300 font-num">سطح البحر: --</div>
+        </div>
+      </div>
+
+      <!-- Fishing Suitability Card -->
+      <div class="glass-soft rounded-2xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="anchor" class="w-3.5 h-3.5 text-sky-400"></i>
+            صلاحية الصيد الآن
+          </span>
+          <span id="fish-water-type" class="text-[10px] text-slate-400">البحر المتوسط</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div id="shore-card" class="rounded-xl border border-slate-700/60 bg-slate-900/50 p-2">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10px] font-bold text-slate-200">صيد الشاطئ</span>
+              <span id="shore-badge" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-700 text-slate-200">--</span>
+            </div>
+            <div id="shore-reason" class="text-[9px] text-slate-400 leading-snug">بانتظار البيانات</div>
+          </div>
+          <div id="boat-card" class="rounded-xl border border-slate-700/60 bg-slate-900/50 p-2">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10px] font-bold text-slate-200">صيد المركب</span>
+              <span id="boat-badge" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-700 text-slate-200">--</span>
+            </div>
+            <div id="boat-reason" class="text-[9px] text-slate-400 leading-snug">بانتظار البيانات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seasonal Fish Guide -->
+      <div class="glass-soft rounded-2xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="fish" class="w-3.5 h-3.5 text-amber-400"></i>
+            موسم الأسماك حالياً
+          </span>
+          <span id="fish-season-label" class="text-[10px] font-semibold text-amber-300">--</span>
+        </div>
+        <div id="fish-species-list" class="flex flex-wrap gap-1.5"></div>
+        <div id="fish-tip" class="text-[10px] text-slate-300/90 leading-relaxed border-t border-slate-700/50 pt-1.5"></div>
+      </div>
+
+      <!-- Chart -->
+      <div class="glass-soft rounded-2xl p-2.5">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+          <span class="text-[11px] font-bold text-slate-200">توقعات 48 ساعة</span>
+          <span id="chart-metric-label" class="text-[10px] text-sky-300 font-semibold">الرياح</span>
+        </div>
+        <div class="relative h-32 w-full">
+          <canvas id="forecast-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Hourly Strip -->
+      <div id="hourly-strip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+  </section>
+
+  <!-- Bottom Timeline Bar -->
+  <footer class="fixed bottom-3 inset-x-3 z-[600] glass rounded-2xl px-3 py-2 flex items-center gap-2.5 sm:gap-3">
+    <button id="btn-play" type="button" title="تشغيل / إيقاف التوقعات"
+            class="w-10 h-10 rounded-xl bg-rose-500 hover:bg-rose-400 text-white flex items-center justify-center shrink-0 shadow-lg transition">
+      <i data-lucide="play" class="w-4 h-4" id="play-icon"></i>
+    </button>
+
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between text-[11px] mb-1">
+        <span id="timeline-label" class="font-bold text-white truncate">جاري تحديد الوقت...</span>
+        <span id="timeline-offset" class="text-[10px] text-sky-300 font-num shrink-0">+0 س</span>
+      </div>
+      <input id="timeline-slider" type="range" min="0" max="47" value="0" class="timeline-slider">
+    </div>
+
+    <div class="hidden sm:flex items-center gap-1 shrink-0">
+      <button id="btn-prev-hour" type="button" title="الساعة السابقة" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center text-slate-200">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-next-hour" type="button" title="الساعة التالية" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center text-slate-200">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // Verified Egyptian City Coordinates (from public gazetteers)
+    const CITIES = [
+      { id: 'alexandria', name: 'الإسكندرية', lat: 31.2018, lng: 29.9158, region: 'med' },
+      { id: 'cairo', name: 'القاهرة', lat: 30.0444, lng: 31.2358, region: 'nile' },
+      { id: 'matruh', name: 'مرسى مطروح', lat: 31.3529, lng: 27.2373, region: 'med' },
+      { id: 'portsaid', name: 'بورسعيد', lat: 31.2625, lng: 32.3061, region: 'med' },
+      { id: 'damietta', name: 'دمياط', lat: 31.4167, lng: 31.8214, region: 'med' },
+      { id: 'elarish', name: 'العريش', lat: 31.1287, lng: 33.7971, region: 'med' },
+      { id: 'ismailia', name: 'الإسماعيلية', lat: 30.5833, lng: 32.2667, region: 'nile' },
+      { id: 'suez', name: 'السويس', lat: 29.9667, lng: 32.5333, region: 'red' },
+      { id: 'hurghada', name: 'الغردقة', lat: 27.2578, lng: 33.8117, region: 'red' },
+      { id: 'luxor', name: 'الأقصر', lat: 25.6967, lng: 32.6444, region: 'nile' },
+      { id: 'aswan', name: 'أسوان', lat: 24.0889, lng: 32.8997, region: 'nile' }
+    ];
+
+    const FISH_SEASONS = {
+      med: {
+        label: 'البحر المتوسط',
+        winter: {
+          season: 'شتاء المتوسط',
+          fish: ['السرغوس', 'الدنيس', 'القاروص', 'المرمار', 'السلطان إبراهيم', 'البوري', 'الجمبري'],
+          tip: 'في الشتاء ينزل السمك للأعماق، والقاروص ينشط ليلاً وقرب المصبات؛ تجنب النزول وقت النوات واصطد بعد هدوء الموج.'
+        },
+        spring: {
+          season: 'ربيع المتوسط',
+          fish: ['البلامية', 'اللوت', 'البربون', 'الموسى', 'السلطان إبراهيم', 'الكاليماري'],
+          tip: 'بداية دفء المياه وتنشيط الأسماك قرب الشاطئ والصخور، وممتاز لطعم الجمبري الطازج.'
+        },
+        summer: {
+          season: 'صيف المتوسط',
+          fish: ['الكاليماري (السبيط)', 'الأخطبوط', 'التونة', 'الباراكودا', 'الجمبري', 'السردين'],
+          tip: 'أفضل نشاط يكون عند الفجر والغروب وليلاً للصيد الشاطئي والقريب.'
+        },
+        autumn: {
+          season: 'خريف المتوسط',
+          fish: ['القاروص', 'الدنيس الكبير', 'السرغوس', 'المرمار', 'اللوت', 'الكاليماري'],
+          tip: 'الموسم الذهبي للقاروص والدنيس الكبير على سواحل الإسكندرية ومرسى مطروح.'
+        }
+      },
+      red: {
+        label: 'البحر الأحمر',
+        winter: {
+          season: 'شتاء البحر الأحمر',
+          fish: ['التونة الصفراء', 'الكنعد', 'البياض (البراكودا)', 'الدوجتوث'],
+          tip: 'موسم أسماك المياه المفتوحة (الجر والجيجنج) في أيام الهدوء عند ضعف الرياح الشمالية.'
+        },
+        spring: {
+          season: 'ربيع البحر الأحمر',
+          fish: ['الهامور والوقار', 'الناجل', 'الشعور', 'الأمبرجاك'],
+          tip: 'تبدأ المياه بالدفء وتهدأ الأمواج؛ موسم ممتاز للتسقيط والسلو جيجنج على الشعاب.'
+        },
+        summer: {
+          season: 'صيف البحر الأحمر',
+          fish: ['أسماك القاع', 'الغزير', 'الدورادو'],
+          tip: 'يفضّل الصيد ليلاً أو باكراً جداً في الأعماق لتجنب حرارة النهار.'
+        },
+        autumn: {
+          season: 'خريف البحر الأحمر',
+          fish: ['الهامور', 'الناجل', 'الكنعد', 'التريفالي العملاق (البهار)'],
+          tip: 'أفضل توازن بين اعتدال البحر وتنوع الأسماك لكل طرق الصيد.'
+        }
+      },
+      nile: {
+        label: 'نهر النيل / مياه داخلية',
+        winter: {
+          season: 'شتاء النيل',
+          fish: ['القرموط', 'البلطي الكبير'],
+          tip: 'حركة السمك أبطأ شتاءً؛ أفضل وقت هو الظهيرة المشمسة مع طعم ديدان أو عجينة.'
+        },
+        spring: {
+          season: 'ربيع النيل',
+          fish: ['البلطي', 'البياض', 'القرموط'],
+          tip: 'بداية عودة نشاط الأسماك بعد برودة الشتاء، خصوصاً الفجر وقبل الغروب.'
+        },
+        summer: {
+          season: 'صيف النيل',
+          fish: ['القشر بياض', 'البلطي', 'اللبيس'],
+          tip: 'ذروة نشاط الأسماك الكبيرة، وأفضل الأوقات الفجر والمغرب فقط.'
+        },
+        autumn: {
+          season: 'خريف النيل',
+          fish: ['القشر بياض', 'البلطي', 'اللبيس'],
+          tip: 'الموسم الذهبي للصيد النيلي مع اعتدال الجو ووفرة الأنواع.'
+        }
+      }
+    };
+
+    const LAYER_META = {
+      wind: {
+        label: 'الرياح',
+        gradient: 'linear-gradient(to right, #1e3a8a, #06b6d4, #22c55e, #f59e0b, #ef4444, #a855f7)',
+        ticks: ['0', '15', '30', '45', '60+']
+      },
+      temp: {
+        label: 'الحرارة',
+        gradient: 'linear-gradient(to right, #3b82f6, #06b6d4, #84cc16, #f59e0b, #ef4444, #991b1b)',
+        ticks: ['0°', '12°', '24°', '36°', '45°']
+      },
+      rain: {
+        label: 'الأمطار',
+        gradient: 'linear-gradient(to right, #0f172a, #38bdf8, #0ea5e9, #2563eb, #c026d3)',
+        ticks: ['0', '0.5', '2', '5', '10+ مم']
+      },
+      clouds: {
+        label: 'الغيوم',
+        gradient: 'linear-gradient(to right, #0f172a, #334155, #64748b, #cbd5e1, #f8fafc)',
+        ticks: ['0%', '25%', '50%', '75%', '100%']
+      },
+      pressure: {
+        label: 'الضغط الجوي',
+        gradient: 'linear-gradient(to right, #6366f1, #06b6d4, #22c55e, #f59e0b, #f43f5e)',
+        ticks: ['995', '1005', '1013', '1022', '1032']
+      },
+      waves: {
+        label: 'ارتفاع الأمواج',
+        gradient: 'linear-gradient(to right, #0ea5e9, #10b981, #f59e0b, #ef4444, #a855f7)',
+        ticks: ['0', '0.5', '1.2', '2.0', '3.0+ م']
+      }
+    };
+
+    const WMO_CODES = {
+      0: 'صافي',
+      1: 'صافي غالباً',
+      2: 'غائم جزئياً',
+      3: 'غائم',
+      45: 'ضباب',
+      48: 'ضباب كثيف',
+      51: 'رذاذ خفيف',
+      53: 'رذاذ متوسط',
+      55: 'رذاذ كثيف',
+      61: 'مطر خفيف',
+      63: 'مطر متوسط',
+      65: 'مطر غزير',
+      71: 'ثلوج خفيفة',
+      80: 'زخات خفيفة',
+      81: 'زخات متوسطة',
+      82: 'زخات غزيرة',
+      95: 'عاصفة رعدية',
+      96: 'رعد مع بَرَد',
+      99: 'عاصفة شديدة'
+    };
+
+    const state = {
+      layer: 'wind',
+      hourIndex: 0,
+      isPlaying: false,
+      playTimer: null,
+      showParticles: true,
+      tempUnit: 'C',
+      windUnit: 'kmh',
+      stationsData: {}, // id -> { lat, lng, hourly: {...} }
+      selectedPoint: { name: 'الإسكندرية', lat: 31.2018, lng: 29.9158, data: null, marine: null },
+      cityMarkers: {},
+      targetMarker: null,
+      chart: null,
+      searchTimer: null,
+      loading: false
+    };
+
+    // Load saved unit preferences safely
+    try {
+      const savedTemp = localStorage.getItem('riyahi_temp_unit');
+      const savedWind = localStorage.getItem('riyahi_wind_unit');
+      if (savedTemp === 'C' || savedTemp === 'F') state.tempUnit = savedTemp;
+      if (savedWind === 'kmh' || savedWind === 'kt' || savedWind === 'ms') state.windUnit = savedWind;
+    } catch (e) {}
+
+    // Initialize Leaflet Map with keyless Esri World Dark Gray tiles
+    const map = L.map('map', {
+      center: [29.8, 30.8],
+      zoom: 6,
+      zoomControl: false,
+      minZoom: 4,
+      maxZoom: 14,
+      worldCopyJump: true
+    });
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '© Esri · البيانات: Open-Meteo',
+      maxZoom: 16
+    }).addTo(map);
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16,
+      opacity: 0.72
+    }).addTo(map);
+
+    // Canvas overlay setup
+    const canvas = document.getElementById('weather-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let rafId = null;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initParticles();
+    }
+
+    function initParticles() {
+      const count = window.innerWidth < 640 ? 150 : 280;
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          age: Math.floor(Math.random() * 60),
+          maxAge: 45 + Math.floor(Math.random() * 55)
+        });
+      }
+    }
+
+    // Conversion helpers
+    function fmtTemp(c) {
+      if (c === null || c === undefined || Number.isNaN(c)) return '--';
+      const v = state.tempUnit === 'F' ? (c * 9 / 5 + 32) : c;
+      return `${Math.round(v)}°`;
+    }
+
+    function convertWindVal(kmh) {
+      if (kmh === null || kmh === undefined || Number.isNaN(kmh)) return 0;
+      if (state.windUnit === 'kt') return kmh * 0.539957;
+      if (state.windUnit === 'ms') return kmh / 3.6;
+      return kmh;
+    }
+
+    function windUnitLabel() {
+      if (state.windUnit === 'kt') return 'عقدة';
+      if (state.windUnit === 'ms') return 'م/ث';
+      return 'كم/س';
+    }
+
+    function fmtWind(kmh) {
+      if (kmh === null || kmh === undefined || Number.isNaN(kmh)) return '--';
+      const v = convertWindVal(kmh);
+      return `${state.windUnit === 'ms' ? v.toFixed(1) : Math.round(v)} ${windUnitLabel()}`;
+    }
+
+    function degToArabicDir(deg) {
+      if (deg === null || deg === undefined || Number.isNaN(deg)) return '--';
+      const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+      const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+      return dirs[idx];
+    }
+
+    function getColorForValue(layer, val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return 'rgba(56,189,248,0.22)';
+      if (layer === 'wind') {
+        if (val < 10) return 'rgba(30, 64, 175, 0.24)';
+        if (val < 20) return 'rgba(6, 182, 212, 0.28)';
+        if (val < 32) return 'rgba(34, 197, 94, 0.30)';
+        if (val < 45) return 'rgba(245, 158, 11, 0.34)';
+        if (val < 60) return 'rgba(239, 68, 68, 0.38)';
+        return 'rgba(168, 85, 247, 0.44)';
+      }
+      if (layer === 'temp') {
+        if (val < 8) return 'rgba(59, 130, 246, 0.35)';
+        if (val < 16) return 'rgba(6, 182, 212, 0.30)';
+        if (val < 24) return 'rgba(132, 204, 22, 0.28)';
+        if (val < 32) return 'rgba(245, 158, 11, 0.34)';
+        if (val < 38) return 'rgba(239, 68, 68, 0.38)';
+        return 'rgba(153, 27, 27, 0.44)';
+      }
+      if (layer === 'rain') {
+        if (val <= 0.05) return 'rgba(15, 23, 42, 0.04)';
+        if (val < 0.8) return 'rgba(56, 189, 248, 0.34)';
+        if (val < 3) return 'rgba(14, 165, 233, 0.46)';
+        if (val < 8) return 'rgba(37, 99, 235, 0.56)';
+        return 'rgba(192, 38, 211, 0.6)';
+      }
+      if (layer === 'clouds') {
+        const a = Math.max(0.05, Math.min(0.62, (val / 100) * 0.62));
+        return `rgba(226, 232, 240, ${a.toFixed(2)})`;
+      }
+      if (layer === 'pressure') {
+        if (val < 1005) return 'rgba(99, 102, 241, 0.34)';
+        if (val < 1012) return 'rgba(6, 182, 212, 0.28)';
+        if (val < 1018) return 'rgba(34, 197, 94, 0.26)';
+        if (val < 1025) return 'rgba(245, 158, 11, 0.30)';
+        return 'rgba(244, 63, 94, 0.34)';
+      }
+      if (layer === 'waves') {
+        if (val < 0.5) return 'rgba(14, 165, 233, 0.28)';
+        if (val < 1.0) return 'rgba(16, 185, 129, 0.32)';
+        if (val < 1.5) return 'rgba(245, 158, 11, 0.38)';
+        if (val < 2.2) return 'rgba(239, 68, 68, 0.44)';
+        return 'rgba(168, 85, 247, 0.50)';
+      }
+      return 'rgba(56,189,248,0.2)';
+    }
+
+    function getMetricValue(hourly, idx, layer, marine) {
+      if (layer === 'waves') {
+        if (!marine || !marine.wave_height || !marine.wave_height.length) return null;
+        const mi = Math.min(Math.max(0, idx), marine.wave_height.length - 1);
+        return marine.wave_height[mi];
+      }
+      if (!hourly || !hourly.time || !hourly.time.length) return null;
+      const i = Math.min(Math.max(0, idx), hourly.time.length - 1);
+      if (layer === 'wind') return hourly.wind_speed_10m[i];
+      if (layer === 'temp') return hourly.temperature_2m[i];
+      if (layer === 'rain') return hourly.precipitation[i];
+      if (layer === 'clouds') return hourly.cloud_cover[i];
+      if (layer === 'pressure') return hourly.pressure_msl[i];
+      return null;
+    }
+
+    // IDW interpolation from live stations for smooth particle & heatmap field
+    function sampleFieldAtLatLng(lat, lng) {
+      const entries = Object.values(state.stationsData);
+      if (!entries.length) return null;
+      const i = state.hourIndex;
+      let wSum = 0;
+      let uSum = 0;
+      let vSum = 0;
+      let valSum = 0;
+      let speedSum = 0;
+
+      for (let k = 0; k < entries.length; k++) {
+        const s = entries[k];
+        if (!s.hourly || !s.hourly.time || !s.hourly.time.length) continue;
+        const hi = Math.min(i, s.hourly.time.length - 1);
+        const dLat = lat - s.lat;
+        const dLng = lng - s.lng;
+        const dist2 = dLat * dLat + dLng * dLng + 0.08;
+        const w = 1 / dist2;
+
+        const spd = s.hourly.wind_speed_10m[hi] || 0;
+        const dir = s.hourly.wind_direction_10m[hi] || 0;
+        // Meteorological direction: direction wind blows FROM -> vector points TO (dir + 180)
+        const rad = ((dir + 180) * Math.PI) / 180;
+        uSum += Math.sin(rad) * spd * w;
+        vSum += -Math.cos(rad) * spd * w; // screen Y downward
+        speedSum += spd * w;
+
+        const mVal = getMetricValue(s.hourly, hi, state.layer, s.marine);
+        if (mVal !== null && mVal !== undefined) valSum += mVal * w;
+        wSum += w;
+      }
+
+      if (wSum === 0) return null;
+      return {
+        u: uSum / wSum,
+        v: vSum / wSum,
+        speed: speedSum / wSum,
+        value: valSum / wSum
+      };
+    }
+
+    function drawHeatmapOverlay() {
+      const entries = Object.values(state.stationsData);
+      if (!entries.length) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const cell = w < 640 ? 44 : 54;
+
+      for (let y = 0; y < h; y += cell) {
+        for (let x = 0; x < w; x += cell) {
+          const ll = map.containerPointToLatLng([x + cell / 2, y + cell / 2]);
+          const f = sampleFieldAtLatLng(ll.lat, ll.lng);
+          if (!f) continue;
+          const color = getColorForValue(state.layer, f.value);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(x + cell / 2, y + cell / 2, cell * 0.92, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Offscreen subtle buffer for trails so heatmap doesn't smear
+    let heatCanvas = document.createElement('canvas');
+    let heatCtx = heatCanvas.getContext('2d');
+    let heatDirty = true;
+
+    function refreshHeatmapBuffer() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      heatCanvas.width = w;
+      heatCanvas.height = h;
+      heatCtx.clearRect(0, 0, w, h);
+
+      const entries = Object.values(state.stationsData);
+      if (!entries.length) return;
+
+      const step = w < 640 ? 48 : 56;
+      for (let y = 0; y < h + step; y += step) {
+        for (let x = 0; x < w + step; x += step) {
+          const ll = map.containerPointToLatLng([x, y]);
+          const f = sampleFieldAtLatLng(ll.lat, ll.lng);
+          if (!f) continue;
+          const grad = heatCtx.createRadialGradient(x, y, 2, x, y, step * 1.15);
+          const col = getColorForValue(state.layer, f.value);
+          grad.addColorStop(0, col);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          heatCtx.fillStyle = grad;
+          heatCtx.beginPath();
+          heatCtx.arc(x, y, step * 1.15, 0, Math.PI * 2);
+          heatCtx.fill();
+        }
+      }
+      heatDirty = false;
+    }
+
+    function animate() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (heatDirty) refreshHeatmapBuffer();
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(heatCanvas, 0, 0, w, h);
+      ctx.globalAlpha = 1;
+
+      if (state.showParticles && Object.keys(state.stationsData).length > 0) {
+        ctx.lineWidth = state.layer === 'wind' ? 1.55 : 1.0;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const ll = map.containerPointToLatLng([p.x, p.y]);
+          const field = sampleFieldAtLatLng(ll.lat, ll.lng);
+          if (!field) continue;
+
+          const scale = 0.085;
+          const vx = field.u * scale;
+          const vy = field.v * scale;
+          const nx = p.x + vx;
+          const ny = p.y + vy;
+
+          const alpha = Math.sin((p.age / p.maxAge) * Math.PI) * (state.layer === 'wind' ? 0.85 : 0.42);
+          ctx.strokeStyle = field.speed > 32
+            ? `rgba(254, 240, 138, ${alpha.toFixed(2)})`
+            : `rgba(241, 245, 249, ${alpha.toFixed(2)})`;
+
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+
+          p.x = nx;
+          p.y = ny;
+          p.age++;
+
+          if (p.age >= p.maxAge || p.x < 0 || p.x > w || p.y < 0 || p.y > h) {
+            p.x = Math.random() * w;
+            p.y = Math.random() * h;
+            p.age = 0;
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(animate);
+    }
+
+    // Status & Toast Helpers
+    function setStatus(kind, text) {
+      const dot = document.getElementById('status-dot');
+      const label = document.getElementById('status-text');
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        kind === 'live' ? 'bg-emerald-400' :
+        kind === 'error' ? 'bg-rose-500' : 'bg-amber-400 animate-pulse'
+      );
+    }
+
+    let toastTimer = null;
+    function showToast(msg, showRetry = false) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      const retryBtn = document.getElementById('toast-retry');
+      retryBtn.classList.toggle('hidden', !showRetry);
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      if (!showRetry) {
+        toastTimer = setTimeout(() => banner.classList.add('hidden'), 3500);
+      }
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    // Fetch live batch data for Egyptian cities from Open-Meteo
+    async function fetchAllStations() {
+      state.loading = true;
+      setStatus('loading', 'جاري تحديث البيانات...');
+      const refreshIcon = document.getElementById('refresh-icon');
+      refreshIcon.classList.add('animate-spin');
+
+      const lats = CITIES.map(c => c.lat).join(',');
+      const lngs = CITIES.map(c => c.lng).join(',');
+      const hourlyVars = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code';
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&hourly=${hourlyVars}&forecast_hours=48&timezone=auto`;
+
+      const marineVars = 'wave_height,wave_direction,wave_period,sea_surface_temperature';
+      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lats}&longitude=${lngs}&hourly=${marineVars}&forecast_hours=48&timezone=auto`;
+
+      try {
+        const [res, marineRes] = await Promise.all([
+          fetch(url),
+          fetch(marineUrl).catch(() => null)
+        ]);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const arr = Array.isArray(json) ? json : [json];
+
+        let marineArr = [];
+        if (marineRes && marineRes.ok) {
+          try {
+            const mJson = await marineRes.json();
+            marineArr = Array.isArray(mJson) ? mJson : [mJson];
+          } catch (e) {}
+        }
+
+        CITIES.forEach((city, idx) => {
+          const item = arr[idx];
+          const mItem = marineArr[idx];
+          if (item && item.hourly) {
+            state.stationsData[city.id] = {
+              id: city.id,
+              name: city.name,
+              lat: city.lat,
+              lng: city.lng,
+              region: city.region,
+              hourly: item.hourly,
+              marine: (mItem && mItem.hourly) ? mItem.hourly : null
+            };
+          }
+        });
+
+        hideToast();
+        setStatus('live', 'بيانات حية · Open-Meteo');
+        heatDirty = true;
+        renderCityMarkers();
+        updateTimelineUI();
+
+        // Populate initial Alexandria point
+        const alex = state.stationsData.alexandria;
+        if (alex && !state.selectedPoint.data) {
+          state.selectedPoint = { name: alex.name, lat: alex.lat, lng: alex.lng, data: alex.hourly, marine: alex.marine };
+          placeTargetPin(alex.lat, alex.lng);
+          renderSheet();
+          openSheet();
+        } else if (state.selectedPoint.data) {
+          renderSheet();
+        }
+      } catch (err) {
+        console.error(err);
+        setStatus('error', 'تعذر الاتصال بالخادم');
+        showToast('تعذر جلب بيانات الطقس الحية من Open-Meteo. تأكد من اتصالك بالإنترنت.', true);
+      } finally {
+        state.loading = false;
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    // Fetch single point weather when user taps map or picks search result
+    async function selectPoint(lat, lng, name) {
+      placeTargetPin(lat, lng);
+      state.selectedPoint = {
+        name: name || 'نقطة مخصصة',
+        lat,
+        lng,
+        data: null,
+        marine: null
+      };
+      document.getElementById('sheet-title').textContent = state.selectedPoint.name;
+      document.getElementById('sheet-coords').textContent = `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
+      document.getElementById('sheet-temp').textContent = '--°';
+      document.getElementById('sheet-condition').textContent = 'جاري التحميل...';
+      openSheet();
+
+      const hourlyVars = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code';
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=${hourlyVars}&forecast_hours=48&timezone=auto`;
+      const marineVars = 'wave_height,wave_direction,wave_period,sea_surface_temperature';
+      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}&hourly=${marineVars}&forecast_hours=48&timezone=auto`;
+
+      try {
+        const [res, mRes] = await Promise.all([
+          fetch(url),
+          fetch(marineUrl).catch(() => null)
+        ]);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        let marineHourly = null;
+        if (mRes && mRes.ok) {
+          try {
+            const mJson = await mRes.json();
+            if (mJson && mJson.hourly) marineHourly = mJson.hourly;
+          } catch (e) {}
+        }
+        if (json && json.hourly) {
+          state.selectedPoint.data = json.hourly;
+          state.selectedPoint.marine = marineHourly;
+          renderSheet();
+        }
+      } catch (err) {
+        document.getElementById('sheet-condition').textContent = 'خطأ في الجلب';
+        showToast('تعذر تحميل بيانات هذه النقطة.', false);
+      }
+    }
+
+    function placeTargetPin(lat, lng) {
+      if (state.targetMarker) {
+        state.targetMarker.setLatLng([lat, lng]);
+      } else {
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="target-pin"></div>',
+          iconSize: [0, 0]
+        });
+        state.targetMarker = L.marker([lat, lng], { icon, zIndexOffset: 900 }).addTo(map);
+      }
+    }
+
+    function renderCityMarkers() {
+      const i = state.hourIndex;
+      CITIES.forEach(city => {
+        const s = state.stationsData[city.id];
+        let valText = '--';
+        if (s && s.hourly && s.hourly.time && s.hourly.time.length) {
+          const hi = Math.min(i, s.hourly.time.length - 1);
+          if (state.layer === 'wind') {
+            valText = `${Math.round(convertWindVal(s.hourly.wind_speed_10m[hi]))}`;
+          } else if (state.layer === 'temp') {
+            valText = fmtTemp(s.hourly.temperature_2m[hi]);
+          } else if (state.layer === 'rain') {
+            valText = `${(s.hourly.precipitation[hi] || 0).toFixed(1)}`;
+          } else if (state.layer === 'clouds') {
+            valText = `${Math.round(s.hourly.cloud_cover[hi] || 0)}%`;
+          } else if (state.layer === 'pressure') {
+            valText = `${Math.round(s.hourly.pressure_msl[hi] || 0)}`;
+          } else if (state.layer === 'waves') {
+            const wh = s.marine?.wave_height?.[hi];
+            valText = (wh !== null && wh !== undefined && !Number.isNaN(wh)) ? `${wh.toFixed(1)} م` : '—';
+          }
+        }
+
+        const html = `<div class="city-pill"><span>${city.name}</span><span class="val text-sky-300">${valText}</span></div>`;
+        if (state.cityMarkers[city.id]) {
+          state.cityMarkers[city.id].setIcon(L.divIcon({ className: '', html, iconSize: [0, 0] }));
+        } else {
+          const marker = L.marker([city.lat, city.lng], {
+            icon: L.divIcon({ className: '', html, iconSize: [0, 0] })
+          }).addTo(map);
+          marker.on('click', (e) => {
+            L.DomEvent.stopPropagation(e);
+            const data = state.stationsData[city.id]?.hourly || null;
+            if (data) {
+              placeTargetPin(city.lat, city.lng);
+              state.selectedPoint = { name: city.name, lat: city.lat, lng: city.lng, data, marine: state.stationsData[city.id]?.marine || null };
+              renderSheet();
+              openSheet();
+            } else {
+              selectPoint(city.lat, city.lng, city.name);
+            }
+          });
+          state.cityMarkers[city.id] = marker;
+        }
+      });
+    }
+
+    function openSheet() {
+      const sheet = document.getElementById('detail-sheet');
+      sheet.classList.remove('sheet-closed');
+      sheet.classList.add('sheet-open');
+      document.getElementById('btn-open-sheet').classList.add('hidden');
+    }
+
+    function closeSheet() {
+      const sheet = document.getElementById('detail-sheet');
+      sheet.classList.remove('sheet-open');
+      sheet.classList.add('sheet-closed');
+      document.getElementById('btn-open-sheet').classList.remove('hidden');
+    }
+
+    function formatArabicHour(isoStr) {
+      if (!isoStr) return '--:--';
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+      } catch (e) {
+        return isoStr.slice(11, 16);
+      }
+    }
+
+    function formatArabicDateTime(isoStr) {
+      if (!isoStr) return 'التوقعات غير متوفرة';
+      try {
+        const d = new Date(isoStr);
+        const day = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'short' });
+        const time = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true });
+        return `${day} · ${time}`;
+      } catch (e) {
+        return isoStr;
+      }
+    }
+
+    function renderSheet() {
+      const pt = state.selectedPoint;
+      document.getElementById('sheet-title').textContent = pt.name;
+      document.getElementById('sheet-coords').textContent = `${pt.lat.toFixed(4)}° N, ${pt.lng.toFixed(4)}° E`;
+
+      if (!pt.data || !pt.data.time || !pt.data.time.length) return;
+      const h = pt.data;
+      const i = Math.min(state.hourIndex, h.time.length - 1);
+
+      const code = h.weather_code[i];
+      document.getElementById('sheet-temp').textContent = fmtTemp(h.temperature_2m[i]);
+      document.getElementById('sheet-condition').textContent = WMO_CODES[code] || 'مستقر';
+      document.getElementById('kpi-wind').textContent = fmtWind(h.wind_speed_10m[i]);
+      document.getElementById('kpi-wind-dir').textContent = `${degToArabicDir(h.wind_direction_10m[i])} (${Math.round(h.wind_direction_10m[i] || 0)}°)`;
+      document.getElementById('wind-compass').style.transform = `rotate(${(h.wind_direction_10m[i] || 0) + 180}deg)`;
+      document.getElementById('kpi-gust').textContent = fmtWind(h.wind_gusts_10m[i]);
+      document.getElementById('kpi-feels').textContent = `المحسوسة: ${fmtTemp(h.apparent_temperature[i])}`;
+      document.getElementById('kpi-humidity').textContent = `${Math.round(h.relative_humidity_2m[i] || 0)}%`;
+      document.getElementById('kpi-clouds').textContent = `غيوم: ${Math.round(h.cloud_cover[i] || 0)}%`;
+      document.getElementById('kpi-rain').textContent = `${(h.precipitation[i] || 0).toFixed(1)} مم`;
+      document.getElementById('kpi-pressure').textContent = `${Math.round(h.pressure_msl[i] || 0)} hPa`;
+      document.getElementById('kpi-time').textContent = formatArabicHour(h.time[i]);
+
+      // Marine Wave Metrics
+      const m = pt.marine;
+      const wh = m?.wave_height?.[i];
+      const wp = m?.wave_period?.[i];
+      const sst = m?.sea_surface_temperature?.[i];
+      const hasWave = wh !== null && wh !== undefined && !Number.isNaN(wh);
+
+      document.getElementById('kpi-wave').textContent = hasWave ? `${wh.toFixed(2)} متر` : 'مياه داخلية / لا توجد أمواج';
+      document.getElementById('kpi-wave-meta').textContent = (wp !== null && wp !== undefined && !Number.isNaN(wp))
+        ? `فترة الموجة: ${wp.toFixed(1)} ث`
+        : 'فترة الموجة: —';
+      document.getElementById('kpi-sst').textContent = (sst !== null && sst !== undefined && !Number.isNaN(sst))
+        ? `سطح البحر: ${fmtTemp(sst)}`
+        : 'سطح البحر: —';
+
+      // Determine fishing region (Mediterranean / Red Sea / Nile)
+      const region = detectWaterRegion(pt.lat, pt.lng, pt.name, hasWave);
+      document.getElementById('fish-water-type').textContent = FISH_SEASONS[region].label;
+
+      // Fishing Suitability
+      const windKmh = h.wind_speed_10m[i] || 0;
+      const gustKmh = h.wind_gusts_10m[i] || windKmh;
+      const rainMm = h.precipitation[i] || 0;
+      const suit = evaluateFishing(windKmh, gustKmh, hasWave ? wh : null, rainMm);
+      applySuitabilityUI('shore', suit.shore);
+      applySuitabilityUI('boat', suit.boat);
+
+      // Seasonal Fish Guide based on selected forecast month
+      const d = new Date(h.time[i]);
+      const month = Number.isNaN(d.getMonth()) ? 11 : d.getMonth(); // 0-indexed
+      const seasonKey = (month === 11 || month <= 1) ? 'winter' :
+                        (month >= 2 && month <= 4) ? 'spring' :
+                        (month >= 5 && month <= 7) ? 'summer' : 'autumn';
+      const sInfo = FISH_SEASONS[region][seasonKey];
+      document.getElementById('fish-season-label').textContent = sInfo.season;
+      document.getElementById('fish-species-list').innerHTML = sInfo.fish
+        .map(f => `<span class="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold text-amber-200">${f}</span>`)
+        .join('');
+      document.getElementById('fish-tip').textContent = sInfo.tip;
+
+      renderChart(h, m);
+      renderHourlyStrip(h, i);
+    }
+
+    function detectWaterRegion(lat, lng, name, hasWave) {
+      const matched = CITIES.find(c => c.name === name);
+      if (matched) return matched.region;
+      if (lat >= 30.6 && lng >= 25 && lng <= 34.5) return 'med';
+      if (lng >= 32.3 && lat < 30.6 && lat >= 22) return 'red';
+      if (!hasWave) return 'nile';
+      return lat >= 30.3 ? 'med' : 'red';
+    }
+
+    function evaluateFishing(windKmh, gustKmh, waveM, rainMm) {
+      let shore = { level: 'good', badge: 'مناسب', reason: 'طقس لطيف وملائم للصيد من الشاطئ' };
+      if (windKmh > 30 || (waveM !== null && waveM > 1.5) || rainMm > 2.5) {
+        shore = {
+          level: 'bad',
+          badge: 'غير مناسب',
+          reason: waveM !== null && waveM > 1.5
+            ? `ارتفاع الموج (${waveM.toFixed(1)} م) خطر على الشاطئ`
+            : `رياح قوية (${Math.round(windKmh)} كم/س) أو أمطار غزيرة`
+        };
+      } else if (windKmh > 20 || (waveM !== null && waveM > 0.9) || rainMm > 0.5) {
+        shore = {
+          level: 'warn',
+          badge: 'بحذر',
+          reason: waveM !== null && waveM > 0.9
+            ? `موج متوسط (${waveM.toFixed(1)} م) يُنصح بالابتعاد عن الصخور`
+            : `رياح نشطة (${Math.round(windKmh)} كم/س) تؤثر على الرمي`
+        };
+      }
+
+      let boat = { level: 'good', badge: 'مناسب', reason: 'بحر هادئ وآمن لخروج المراكب' };
+      if (windKmh > 24 || gustKmh > 32 || (waveM !== null && waveM > 1.2) || rainMm > 1.5) {
+        boat = {
+          level: 'bad',
+          badge: 'غير مناسب',
+          reason: waveM !== null && waveM > 1.2
+            ? `أمواج مرتفعة (${waveM.toFixed(1)} م) غير آمنة للمراكب الصغيرة`
+            : `سرعة الرياح والهبّات (${Math.round(gustKmh)} كم/س) مرتفعة`
+        };
+      } else if (windKmh > 16 || (waveM !== null && waveM > 0.7) || rainMm > 0.2) {
+        boat = {
+          level: 'warn',
+          badge: 'بحذر',
+          reason: waveM !== null && waveM > 0.7
+            ? `بحر مضطرب نسبياً (${waveM.toFixed(1)} م) يفضّل قرب الساحل`
+            : `رياح متوسطة (${Math.round(windKmh)} كم/س) راقب التحديثات`
+        };
+      }
+      return { shore, boat };
+    }
+
+    function applySuitabilityUI(prefix, info) {
+      const card = document.getElementById(`${prefix}-card`);
+      const badge = document.getElementById(`${prefix}-badge`);
+      const reason = document.getElementById(`${prefix}-reason`);
+      badge.textContent = info.badge;
+      reason.textContent = info.reason;
+      if (info.level === 'good') {
+        card.className = 'rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-2';
+        badge.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-500/30 text-emerald-200';
+      } else if (info.level === 'warn') {
+        card.className = 'rounded-xl border border-amber-500/40 bg-amber-500/10 p-2';
+        badge.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/30 text-amber-200';
+      } else {
+        card.className = 'rounded-xl border border-rose-500/40 bg-rose-500/10 p-2';
+        badge.className = 'text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-500/30 text-rose-200';
+      }
+    }
+
+    function renderChart(h, m) {
+      const ctxChart = document.getElementById('forecast-chart').getContext('2d');
+      const labels = h.time.map((t, idx) => idx % 3 === 0 ? t.slice(11, 16) : '');
+
+      let data = [];
+      let color = '#38bdf8';
+      let label = LAYER_META[state.layer].label;
+
+      if (state.layer === 'wind') {
+        data = h.wind_speed_10m.map(v => Number(convertWindVal(v).toFixed(1)));
+        color = '#38bdf8';
+        label = `الرياح (${windUnitLabel()})`;
+      } else if (state.layer === 'temp') {
+        data = h.temperature_2m.map(v => state.tempUnit === 'F' ? Number((v * 9 / 5 + 32).toFixed(1)) : v);
+        color = '#fb923c';
+        label = `الحرارة (°${state.tempUnit})`;
+      } else if (state.layer === 'rain') {
+        data = h.precipitation;
+        color = '#60a5fa';
+        label = 'الأمطار (مم)';
+      } else if (state.layer === 'clouds') {
+        data = h.cloud_cover;
+        color = '#cbd5e1';
+        label = 'الغيوم (%)';
+      } else if (state.layer === 'pressure') {
+        data = h.pressure_msl;
+        color = '#34d399';
+        label = 'الضغط (hPa)';
+      } else if (state.layer === 'waves') {
+        data = (m && m.wave_height && m.wave_height.length) ? m.wave_height : h.time.map(() => 0);
+        color = '#22d3ee';
+        label = 'ارتفاع الأمواج (م)';
+      }
+
+      document.getElementById('chart-metric-label').textContent = label;
+
+      const pointRadii = h.time.map((_, idx) => idx === state.hourIndex ? 5 : 0);
+
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart(ctxChart, {
+        type: state.layer === 'rain' ? 'bar' : 'line',
+        data: {
+          labels,
+          datasets: [{
+            label,
+            data,
+            borderColor: color,
+            backgroundColor: state.layer === 'rain' ? 'rgba(96, 165, 250, 0.7)' : `${color}28`,
+            borderWidth: 2,
+            fill: state.layer !== 'rain',
+            tension: 0.35,
+            pointRadius: pointRadii,
+            pointBackgroundColor: '#f43f5e',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 1.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              grid: { color: 'rgba(148,163,184,0.08)' },
+              ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 0, autoSkip: false }
+            },
+            y: {
+              grid: { color: 'rgba(148,163,184,0.08)' },
+              ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: 4 }
+            }
+          }
+        }
+      });
+    }
+
+    function renderHourlyStrip(h, activeIdx) {
+      const strip = document.getElementById('hourly-strip');
+      let html = '';
+      for (let idx = 0; idx < Math.min(24, h.time.length); idx += 2) {
+        const isActive = idx === activeIdx || idx + 1 === activeIdx;
+        html += `<button type="button" data-hour="${idx}" class="hour-chip shrink-0 px-2.5 py-1.5 rounded-xl border text-center transition ${
+          isActive ? 'bg-rose-500/25 border-rose-400 text-white' : 'glass-soft border-transparent text-slate-300 hover:border-slate-500'
+        }">
+          <div class="text-[10px] font-num">${h.time[idx].slice(11, 16)}</div>
+          <div class="text-xs font-extrabold font-num mt-0.5">${fmtTemp(h.temperature_2m[idx])}</div>
+          <div class="text-[9px] text-sky-300 font-num">${Math.round(convertWindVal(h.wind_speed_10m[idx]))} ${windUnitLabel()}</div>
+        </button>`;
+      }
+      strip.innerHTML = html;
+      strip.querySelectorAll('.hour-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.hourIndex = Number(btn.getAttribute('data-hour'));
+          document.getElementById('timeline-slider').value = state.hourIndex;
+          onHourChanged();
+        });
+      });
+    }
+
+    function updateLegend() {
+      const meta = LAYER_META[state.layer];
+      let title = meta.label;
+      if (state.layer === 'wind') title += ` (${windUnitLabel()})`;
+      else if (state.layer === 'temp') title += ` (°${state.tempUnit})`;
+      else if (state.layer === 'rain') title += ' (مم)';
+      else if (state.layer === 'clouds') title += ' (%)';
+      else if (state.layer === 'pressure') title += ' (hPa)';
+      else if (state.layer === 'waves') title += ' (م)';
+
+      document.getElementById('legend-title').textContent = title;
+      document.getElementById('legend-bar').style.background = meta.gradient;
+      document.getElementById('legend-ticks').innerHTML = meta.ticks.map(t => `<span>${t}</span>`).join('');
+      document.getElementById('legend-range').textContent = `${meta.ticks[0]} — ${meta.ticks[meta.ticks.length - 1]}`;
+    }
+
+    function updateLayerButtons() {
+      document.querySelectorAll('.layer-btn').forEach(btn => {
+        const active = btn.getAttribute('data-layer') === state.layer;
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-rose-400', active);
+        btn.classList.toggle('bg-rose-500/30', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    function updateUnitButtons() {
+      document.getElementById('unit-badge').textContent = `°${state.tempUnit}`;
+      document.querySelectorAll('.unit-temp-btn').forEach(btn => {
+        const active = btn.getAttribute('data-temp-unit') === state.tempUnit;
+        btn.classList.toggle('bg-sky-500/30', active);
+        btn.classList.toggle('border-sky-400', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+      document.querySelectorAll('.unit-wind-btn').forEach(btn => {
+        const active = btn.getAttribute('data-wind-unit') === state.windUnit;
+        btn.classList.toggle('bg-sky-500/30', active);
+        btn.classList.toggle('border-sky-400', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+    }
+
+    function updateTimelineUI() {
+      const sample = state.stationsData.alexandria?.hourly || state.selectedPoint.data;
+      const iso = sample?.time?.[state.hourIndex];
+      document.getElementById('timeline-label').textContent = iso ? formatArabicDateTime(iso) : 'جاهز للتشغيل';
+      document.getElementById('timeline-offset').textContent = `+${state.hourIndex} س`;
+    }
+
+    function onHourChanged() {
+      heatDirty = true;
+      updateTimelineUI();
+      renderCityMarkers();
+      renderSheet();
+    }
+
+    function togglePlayback() {
+      state.isPlaying = !state.isPlaying;
+      const icon = document.getElementById('play-icon');
+      icon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
+      lucide.createIcons();
+
+      if (state.playTimer) {
+        clearInterval(state.playTimer);
+        state.playTimer = null;
+      }
+      if (state.isPlaying) {
+        state.playTimer = setInterval(() => {
+          state.hourIndex = (state.hourIndex + 1) % 48;
+          document.getElementById('timeline-slider').value = state.hourIndex;
+          onHourChanged();
+        }, 900);
+      }
+    }
+
+    // Search UI
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    const searchClear = document.getElementById('search-clear');
+
+    function renderSearchList(items) {
+      if (!items.length) {
+        searchResults.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400 text-center">لا توجد نتائج مطابقة</div>';
+        searchResults.classList.remove('hidden');
+        return;
+      }
+      searchResults.innerHTML = items.map(item => `
+        <button type="button" data-lat="${item.lat}" data-lng="${item.lng}" data-name="${item.name}"
+                class="search-item w-full text-right px-3 py-2 rounded-xl hover:bg-slate-700/60 flex items-center justify-between text-xs transition">
+          <span class="font-bold text-white">${item.name}</span>
+          <span class="text-[10px] text-slate-400">${item.sub || 'مصر'}</span>
+        </button>
+      `).join('');
+      searchResults.classList.remove('hidden');
+
+      searchResults.querySelectorAll('.search-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lat = Number(btn.getAttribute('data-lat'));
+          const lng = Number(btn.getAttribute('data-lng'));
+          const name = btn.getAttribute('data-name');
+          searchResults.classList.add('hidden');
+          searchInput.value = name;
+          searchClear.classList.remove('hidden');
+          map.flyTo([lat, lng], 8, { duration: 1.0 });
+          selectPoint(lat, lng, name);
+        });
+      });
+    }
+
+    searchInput.addEventListener('focus', () => {
+      if (!searchInput.value.trim()) {
+        renderSearchList(CITIES.map(c => ({ ...c, sub: 'مصر' })));
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim();
+      searchClear.classList.toggle('hidden', !q);
+      if (!q) {
+        renderSearchList(CITIES.map(c => ({ ...c, sub: 'مصر' })));
+        return;
+      }
+      const localMatches = CITIES.filter(c => c.name.includes(q)).map(c => ({ ...c, sub: 'مصر' }));
+      renderSearchList(localMatches);
+
+      if (state.searchTimer) clearTimeout(state.searchTimer);
+      if (q.length >= 2) {
+        state.searchTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=ar`);
+            if (!res.ok) return;
+            const json = await res.json();
+            if (json.results && json.results.length) {
+              const remote = json.results.map(r => ({
+                name: r.name,
+                lat: r.latitude,
+                lng: r.longitude,
+                sub: r.country || ''
+              }));
+              renderSearchList([...localMatches, ...remote].slice(0, 8));
+            }
+          } catch (e) {}
+        }, 400);
+      }
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClear.classList.add('hidden');
+      searchResults.classList.add('hidden');
+    });
+
+    // Event Listeners
+    map.on('click', (e) => {
+      searchResults.classList.add('hidden');
+      document.getElementById('units-menu').classList.add('hidden');
+      selectPoint(e.latlng.lat, e.latlng.lng, 'موقع مختار على الخريطة');
+    });
+
+    map.on('move zoom moveend zoomend', () => {
+      heatDirty = true;
+    });
+
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.layer = btn.getAttribute('data-layer');
+        heatDirty = true;
+        updateLayerButtons();
+        updateLegend();
+        renderCityMarkers();
+        renderSheet();
+      });
+    });
+
+    document.getElementById('btn-units').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('units-menu').classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.unit-temp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tempUnit = btn.getAttribute('data-temp-unit');
+        try { localStorage.setItem('riyahi_temp_unit', state.tempUnit); } catch (e) {}
+        updateUnitButtons();
+        updateLegend();
+        renderCityMarkers();
+        renderSheet();
+      });
+    });
+
+    document.querySelectorAll('.unit-wind-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.windUnit = btn.getAttribute('data-wind-unit');
+        try { localStorage.setItem('riyahi_wind_unit', state.windUnit); } catch (e) {}
+        updateUnitButtons();
+        updateLegend();
+        renderCityMarkers();
+        renderSheet();
+      });
+    });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', () => map.zoomIn());
+    document.getElementById('btn-zoom-out').addEventListener('click', () => map.zoomOut());
+    document.getElementById('btn-refresh').addEventListener('click', fetchAllStations);
+    document.getElementById('toast-retry').addEventListener('click', fetchAllStations);
+    document.getElementById('btn-close-sheet').addEventListener('click', closeSheet);
+    document.getElementById('btn-open-sheet').addEventListener('click', openSheet);
+
+    document.getElementById('btn-toggle-particles').addEventListener('click', () => {
+      state.showParticles = !state.showParticles;
+      const btn = document.getElementById('btn-toggle-particles');
+      btn.classList.toggle('text-sky-300', state.showParticles);
+      btn.classList.toggle('text-slate-500', !state.showParticles);
+      showToast(state.showParticles ? 'تم إظهار حركة الرياح' : 'تم إخفاء حركة الرياح');
+    });
+
+    document.getElementById('btn-locate').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('متصفحك لا يدعم تحديد الموقع الجغرافي');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          map.flyTo([latitude, longitude], 9, { duration: 1.0 });
+          selectPoint(latitude, longitude, 'موقعي الحالي');
+        },
+        () => {
+          showToast('تعذر الوصول إلى الموقع الحالي. يمكنك النقر مباشرة على الخريطة.');
+        }
+      );
+    });
+
+    document.getElementById('btn-play').addEventListener('click', togglePlayback);
+
+    document.getElementById('timeline-slider').addEventListener('input', (e) => {
+      state.hourIndex = Number(e.target.value);
+      onHourChanged();
+    });
+
+    document.getElementById('btn-prev-hour').addEventListener('click', () => {
+      state.hourIndex = (state.hourIndex - 1 + 48) % 48;
+      document.getElementById('timeline-slider').value = state.hourIndex;
+      onHourChanged();
+    });
+
+    document.getElementById('btn-next-hour').addEventListener('click', () => {
+      state.hourIndex = (state.hourIndex + 1) % 48;
+      document.getElementById('timeline-slider').value = state.hourIndex;
+      onHourChanged();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#search-input') && !e.target.closest('#search-results')) {
+        searchResults.classList.add('hidden');
+      }
+      if (!e.target.closest('#btn-units') && !e.target.closest('#units-menu')) {
+        document.getElementById('units-menu').classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      heatDirty = true;
+    });
+
+    // Boot
+    lucide.createIcons();
+    updateLayerButtons();
+    updateUnitButtons();
+    updateLegend();
+    renderCityMarkers();
+    resizeCanvas();
+    if (rafId) cancelAnimationFrame(rafId);
+    animate();
+    fetchAllStations();
+
+    // PWA Install Prompt & Service Worker Registration
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('btn-install');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+    }
+
+    window.addEventListener('appinstalled', () => {
+      if (installBtn) installBtn.classList.add('hidden');
+      showToast('تم تثبيت تطبيق القرش لمعدات الغوص بنجاح!');
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
