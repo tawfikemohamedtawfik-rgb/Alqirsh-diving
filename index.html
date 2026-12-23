@@ -4,256 +4,233 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>القرش لمعدات الغوص والسباحة</title>
-
-  <!-- ربط ملف Manifest والأيقونة -->
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon.svg">
-
-  <!-- ألوان التطبيق وإعدادات الشاشة -->
-  <meta name="theme-color" content="#0b2535">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="القرش للغوص">
-
+  <meta name="theme-color" content="#0a2232" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="القرش" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <style>
     :root {
-      --bg-dark: #071923;
-      --bg-card: #0b2535;
-      --bg-card-alt: #0f3045;
-      --accent: #00b4d8;
-      --accent-light: #48cae4;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(72, 202, 228, 0.18);
+      --bg-dark: #06151f;
+      --bg-card: #0c2332;
+      --bg-card-alt: #0f2c3f;
+      --border: #19445e;
+      --accent: #00c6ff;
+      --accent-2: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f0f9ff;
+      --muted: #94b8cc;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: var(--bg-dark);
-      color: var(--text-main);
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #041018 0%, #071b27 100%);
+      color: var(--text);
+      min-height: 100vh;
       padding-bottom: 84px;
-      line-height: 1.5;
-      -webkit-tap-highlight-color: transparent;
     }
-
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(11, 37, 53, 0.96);
-      backdrop-filter: blur(8px);
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(6, 21, 31, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand svg { width: 38px; height: 38px; flex-shrink: 0; }
-    .brand-title { font-size: 16px; font-weight: 700; color: var(--text-main); line-height: 1.2; }
-    .brand-sub { font-size: 11px; color: var(--accent-light); }
-    .loc-badge {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      color: var(--accent-light);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+    .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--accent); }
+    .brand-info h1 { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand-info p { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .pill {
+      background: var(--bg-card-alt); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
     }
-
-    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .pill-install {
+      background: linear-gradient(135deg, #0072ff, #00c6ff);
+      border: none; color: #fff; font-weight: 700; cursor: pointer;
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 14px; }
     .page { display: none; animation: fadeIn 0.2s ease; }
     .page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
     }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
-
-    .score-box { display: flex; align-items: center; gap: 16px; }
-    .score-ring {
-      width: 82px; height: 82px; border-radius: 50%;
-      background: conic-gradient(var(--success) 76%, #1e3a4c 0);
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .score-row { display: flex; align-items: center; gap: 16px; }
+    .ring {
+      width: 92px; height: 92px; border-radius: 50%;
+      background: conic-gradient(var(--green) 76%, #183a4f 0);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .score-ring-inner {
-      width: 64px; height: 64px; border-radius: 50%; background: var(--bg-card);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800; color: var(--success);
+    .ring-inner {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--bg-card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px; color: var(--green);
     }
-    .status-pill {
-      display: inline-block; background: rgba(34, 197, 94, 0.16); color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 999px;
-      padding: 4px 10px; font-size: 12px; font-weight: 700; margin-bottom: 6px;
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; margin-bottom: 6px;
     }
-    .muted { color: var(--text-muted); font-size: 13px; }
+    .badge-green { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-cyan { background: rgba(0,198,255,0.15); color: var(--accent-2); border: 1px solid rgba(0,198,255,0.35); }
+    .badge-amber { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
     .tip-box {
-      background: var(--bg-card-alt); border-radius: 12px; padding: 10px 12px;
-      margin-top: 12px; font-size: 13px; color: #e2e8f0; border-right: 3px solid var(--accent);
+      background: #081b27; border: 1px solid #163d56; border-radius: 12px;
+      padding: 10px 12px; margin-top: 12px; font-size: 13px; line-height: 1.6; color: #dbeafe;
     }
-
-    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .metric {
-      background: var(--bg-card-alt); border-radius: 12px; padding: 10px 6px; text-align: center;
-      border: 1px solid rgba(255,255,255,0.04);
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .stat-item {
+      background: var(--bg-card-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; text-align: center;
     }
-    .metric-label { font-size: 11px; color: var(--text-muted); }
-    .metric-val { font-size: 15px; font-weight: 700; color: var(--accent-light); margin-top: 2px; }
-
-    .wind-highlight {
-      margin-top: 10px; background: rgba(0, 180, 216, 0.12); border: 1px solid rgba(0, 180, 216, 0.3);
-      border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 13px;
+    .stat-item .label { font-size: 12px; color: var(--muted); }
+    .stat-item .val { font-size: 17px; font-weight: 700; margin-top: 2px; color: #fff; }
+    .stat-item .sub { font-size: 11px; color: var(--accent-2); margin-top: 2px; }
+    .days-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .day-btn {
+      background: var(--bg-card-alt); border: 1px solid var(--border);
+      color: var(--muted); padding: 7px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer;
     }
-
-    .tabs-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-    .pill-tab {
-      background: var(--bg-card-alt); color: var(--text-muted); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; white-space: nowrap;
-    }
-    .pill-tab.active { background: var(--accent); color: #05131b; font-weight: 700; border-color: var(--accent); }
-
+    .day-btn.active { background: var(--accent); color: #04131c; font-weight: 700; border-color: var(--accent); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 4px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    th { color: var(--accent-light); font-weight: 600; }
-
+    th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid rgba(25,68,94,0.6); }
+    th { color: var(--accent-2); font-weight: 700; background: rgba(0,0,0,0.2); }
+    tr.highlight { background: rgba(0,198,255,0.12); }
     .tide-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--bg-card-alt); padding: 10px 12px; border-radius: 12px; margin-bottom: 8px;
-      border-right: 3px solid var(--accent);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-card-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 8px;
     }
-    .tide-row.high { border-right-color: var(--warning); }
-
-    .fish-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tide-row.next { border-color: var(--red); background: rgba(239,68,68,0.1); }
+    .fish-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .fish-card {
-      background: var(--bg-card-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      background: var(--bg-card-alt); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
     }
-    .fish-name { font-weight: 700; font-size: 14px; color: var(--text-main); }
-    .stars { color: #facc15; font-size: 12px; margin: 2px 0 4px; }
-
+    .fish-card h4 { font-size: 14px; margin-bottom: 4px; color: #fff; }
+    .stars { color: #fbbf24; font-size: 12px; margin-bottom: 4px; }
+    .fish-card p { font-size: 11px; color: var(--muted); line-height: 1.4; }
     .btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
-      margin-bottom: 10px; transition: opacity 0.2s;
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
+      font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+      margin-bottom: 10px; color: #fff;
     }
-    .btn:active { opacity: 0.85; }
-    .btn-fb { background: #1877f2; color: #fff; }
-    .btn-wa { background: #16a34a; color: #fff; }
-    .btn-call { background: #0284c7; color: #fff; }
-    .btn-map { background: #0f3045; color: var(--accent-light); border: 1px solid var(--accent); }
-    .btn-install { background: var(--accent); color: #05131b; }
-
-    .accordion-item {
+    .btn-fb { background: #1877f2; }
+    .btn-wa { background: #16a34a; }
+    .btn-call { background: #0284c7; }
+    .btn-map { background: #ea580c; }
+    .btn-pwa { background: linear-gradient(135deg, #0ea5e9, #06b6d4); }
+    .post {
       background: var(--bg-card-alt); border: 1px solid var(--border);
-      border-radius: 12px; margin-bottom: 8px; overflow: hidden;
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
     }
-    .accordion-head {
-      padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
+    .post-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .post-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .form-input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: #081b27; border: 1px solid var(--border); color: #fff;
+      font-size: 14px; margin-bottom: 8px;
     }
-    .accordion-body { display: none; padding: 0 12px 12px; font-size: 13px; color: var(--text-muted); }
-    .accordion-item.open .accordion-body { display: block; }
-
-    .bottom-nav {
+    details {
+      background: var(--bg-card-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+    }
+    summary { font-weight: 700; font-size: 14px; cursor: pointer; color: #fff; }
+    details p { font-size: 13px; color: #cbd5e1; margin-top: 8px; line-height: 1.6; }
+    nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-      background: rgba(11, 37, 53, 0.98); border-top: 1px solid var(--border);
-      display: flex; overflow-x: auto; padding: 6px 4px; justify-content: space-around;
+      background: rgba(6, 21, 31, 0.97); border-top: 1px solid var(--border);
+      display: flex; overflow-x: auto; padding: 6px 4px; gap: 2px;
     }
     .nav-btn {
-      background: none; border: none; color: var(--text-muted);
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 10px; min-width: 58px; padding: 4px; cursor: pointer; border-radius: 8px;
+      flex: 1 0 auto; min-width: 62px; background: none; border: none;
+      color: var(--muted); font-size: 11px; padding: 6px 4px; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
     .nav-btn .ico { font-size: 17px; }
-    .nav-btn.active { color: var(--accent-light); background: rgba(0, 180, 216, 0.12); font-weight: 700; }
-
-    .post-card {
-      background: var(--bg-card-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    .nav-btn.active { color: var(--accent); background: rgba(0,198,255,0.12); font-weight: 700; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      z-index: 100; align-items: center; justify-content: center; padding: 20px;
     }
-    .post-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
-    .tag {
-      display: inline-block; background: rgba(72,202,228,0.12); color: var(--accent-light);
-      padding: 2px 8px; border-radius: 999px; font-size: 11px; margin-left: 4px; margin-top: 4px;
-    }
-
-    input, textarea, select {
-      width: 100%; background: var(--bg-dark); color: var(--text-main);
-      border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
-      margin-bottom: 8px; font-size: 13px;
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--accent);
+      border-radius: 18px; padding: 20px; max-width: 380px; width: 100%;
     }
   </style>
 </head>
 <body>
-
-  <header class="app-header">
+  <header>
     <div class="brand">
-      <svg viewBox="0 0 512 512" aria-label="شعار القرش">
-        <rect width="512" height="512" rx="112" fill="#071923"/>
-        <circle cx="256" cy="256" r="190" fill="#0b2535" stroke="#00b4d8" stroke-width="18"/>
-        <path d="M135 280c45-62 125-92 215-72-25 18-32 42-28 66 28 8 50 2 62-12-4 34-26 56-68 60-68 6-130-8-181-42z" fill="#00b4d8"/>
-        <path d="M210 218l28-58c16 14 28 32 34 52" fill="#00b4d8"/>
-        <circle cx="305" cy="246" r="8" fill="#071923"/>
-        <path d="M110 340q35-18 70 0t70 0 70 0 70 0" fill="none" stroke="#48cae4" stroke-width="14" stroke-linecap="round"/>
-      </svg>
-      <div>
-        <div class="brand-title">القرش لمعدات الغوص والسباحة</div>
-        <div class="brand-sub">دليل البحر والرياح والصيد</div>
+      <img src="./icons/icon-192.png" alt="لوجو القرش" />
+      <div class="brand-info">
+        <h1>توفيق محمد</h1>
+        <p>القرش لمعدات الغوص والسباحة</p>
       </div>
     </div>
-    <div class="loc-badge">📍 الإسكندرية</div>
+    <div class="header-actions">
+      <button id="installBtnTop" class="pill pill-install" onclick="triggerInstall()">📲 تثبيت</button>
+      <span class="pill">📍 الإسكندرية</span>
+    </div>
   </header>
 
-  <main class="container">
-
+  <main>
     <!-- 1. الرئيسية -->
     <section id="page-home" class="page active">
       <div class="card">
         <div class="card-title">
-          <span>تحليل ذكي لظروف الصيد والبحر</span>
-          <span class="muted" id="today-date">اليوم</span>
+          <span>تحليل ذكي لظروف الصيد</span>
+          <span class="badge badge-cyan">اليوم</span>
         </div>
-        <div class="score-box">
-          <div class="score-ring"><div class="score-ring-inner">76%</div></div>
+        <div class="score-row">
+          <div class="ring"><div class="ring-inner">76%</div></div>
           <div>
-            <span class="status-pill">🟢 ظروف ممتازة للصيد</span>
-            <p class="muted">بحر متموج خفيف إلى متوسط ومناسب للصيد من الشاطئ والغوص القريب.</p>
+            <span class="badge badge-green">ظروف ممتازة للصيد</span>
+            <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+              مرحباً <strong>توفيق محمد</strong>، ظروف الصيد اليوم جيدة جداً. بعض العوامل تحتاج متابعة لكن البحر منتج ومناسب.
+            </p>
           </div>
         </div>
-        <div class="wind-highlight">
-          <span>🧭 <strong>اتجاه الرياح:</strong> شمالية غربية (NW)</span>
-          <span style="color:var(--accent-light);font-weight:700;">12 كم/س</span>
-        </div>
         <div class="tip-box">
-          💡 حركة خفيفة على الشاطئ — اضطراب مثالي لتواجد الأسماك قرب الصخور. يُنصح بالحذر عند الحجارة المبللة.
+          بحر متموج بشكل مناسب مع حركة خفيفة — اضطراب مثالي، الأسماك تقترب من الشاطئ.
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>حالة البحر الحالية</span><span class="muted">محدّث</span></div>
-        <div class="metrics-grid">
-          <div class="metric"><div class="metric-label">الأمواج</div><div class="metric-val">0.8 م</div></div>
-          <div class="metric"><div class="metric-label">الفترة</div><div class="metric-val">5 ث</div></div>
-          <div class="metric"><div class="metric-label">التيار</div><div class="metric-val">0.1 م/ث</div></div>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric"><div class="metric-label">الرياح</div><div class="metric-val">شمال غرب</div></div>
-          <div class="metric"><div class="metric-label">الماء</div><div class="metric-val">23° م</div></div>
-          <div class="metric"><div class="metric-label">المد</div><div class="metric-val">صاعد ↑</div></div>
+        <div class="card-title">حالة البحر والرياح الآن</div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="label">الرياح والسرعة</div>
+            <div class="val">13 كم/س</div>
+            <div class="sub">شمالية غربية (NW) ↖</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">اتجاه الرياح كتابةً</div>
+            <div class="val" style="font-size:15px;">شمالي غربي</div>
+            <div class="sub">هبّات خفيفة حتى 18 كم/س</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">ارتفاع الأمواج</div>
+            <div class="val">0.8 م</div>
+            <div class="sub">الفترة: 5 ثوانٍ</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">التيار البحري</div>
+            <div class="val">0.1 م/ث</div>
+            <div class="sub">حرارة الماء: 24°م</div>
+          </div>
         </div>
       </div>
     </section>
@@ -261,58 +238,91 @@
     <!-- 2. توقعات الأسبوع -->
     <section id="page-week" class="page">
       <div class="card">
-        <div class="card-title"><span>📅 توقعات الأسبوع بالساعة</span></div>
-        <div class="tabs-row">
-          <button class="pill-tab active">اليوم</button>
-          <button class="pill-tab">غداً</button>
-          <button class="pill-tab">بعد غد</button>
+        <div class="card-title">توقعات الأسبوع والرياح</div>
+        <div class="days-row">
+          <button class="day-btn active">اليوم</button>
+          <button class="day-btn">الاثنين</button>
+          <button class="day-btn">الثلاثاء</button>
+          <button class="day-btn">الأربعاء</button>
+          <button class="day-btn">الخميس</button>
+          <button class="day-btn">الجمعة</button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>الوقت</th><th>موج</th><th>رياح</th><th>الاتجاه</th><th>ماء</th><th>مد</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>00:00</td><td>1.0 م</td><td>8 كم/س</td><td>شمال غرب (NW)</td><td>23°</td><td>1.2 م ↓</td></tr>
-            <tr><td>04:00</td><td>1.0 م</td><td>7 كم/س</td><td>غربية (W)</td><td>23°</td><td>1.2 م ↑</td></tr>
-            <tr><td>08:00</td><td>0.9 م</td><td>9 كم/س</td><td>شمالية غربية</td><td>23°</td><td>2.6 م ↑</td></tr>
-            <tr><td>12:00</td><td>0.9 م</td><td>10 كم/س</td><td>شمالية (N)</td><td>23°</td><td>1.4 م ↓</td></tr>
-            <tr style="background:rgba(0,180,216,0.12);font-weight:700;">
-              <td>16:00</td><td>0.8 م</td><td>13 كم/س</td><td>شمال غرب (NW)</td><td>24°</td><td>1.4 م ↑</td>
-            </tr>
-            <tr><td>20:00</td><td>0.8 م</td><td>9 كم/س</td><td>شمالية غربية</td><td>24°</td><td>2.8 م ↑</td></tr>
-          </tbody>
-        </table>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>الموج</th>
+                <th>الرياح واتجاهها</th>
+                <th>الماء</th>
+                <th>المد والجزر</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>00:00</td><td>1.0م</td><td>8 كم/س غربي ←</td><td>23°</td><td>1.2م نازل ↓</td></tr>
+              <tr><td>04:00</td><td>1.0م</td><td>7 كم/س غربي ←</td><td>23°</td><td>1.2م صاعد ↑</td></tr>
+              <tr><td>08:00</td><td>0.9م</td><td>9 كم/س شمالي غربي ↖</td><td>23°</td><td>2.6م صاعد ↑</td></tr>
+              <tr><td>12:00</td><td>0.9م</td><td>10 كم/س شمالي ↑</td><td>23°</td><td>1.4م نازل ↓</td></tr>
+              <tr class="highlight"><td>16:00</td><td>0.8م</td><td>13 كم/س شمالي غربي ↖</td><td>24°</td><td>1.4م صاعد ↑</td></tr>
+              <tr><td>20:00</td><td>0.8م</td><td>9 كم/س غربي ←</td><td>24°</td><td>2.8م صاعد ↑</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <!-- 3. المد والجزر -->
-    <section id="page-tide" class="page">
+    <section id="page-tides" class="page">
       <div class="card">
-        <div class="card-title"><span>🌊 المد والجزر</span><span class="status-pill" style="margin:0;">صاعد نحو الكبير ↑</span></div>
-        <div class="tide-row"><div><strong>مد صغير</strong><div class="muted">14:03</div></div><div style="color:var(--accent-light);font-weight:700;">1.01 م</div></div>
-        <div class="tide-row high"><div><strong>مد كبير (القادم)</strong><div class="muted">20:26</div></div><div style="color:var(--warning);font-weight:700;">2.80 م</div></div>
-        <div class="tide-row"><div><strong>مد صغير</strong><div class="muted">02:53</div></div><div style="color:var(--accent-light);font-weight:700;">0.92 م</div></div>
-        <div class="tide-row high"><div><strong>مد كبير</strong><div class="muted">09:08</div></div><div style="color:var(--warning);font-weight:700;">2.51 م</div></div>
-        <div class="tip-box">💡 أفضل وقت للصيد: ساعتين قبل المد الكبير وعند بداية الجزر.</div>
+        <div class="card-title">
+          <span>المد والجزر</span>
+          <span class="badge badge-green">صاعد نحو الكبير ↑</span>
+        </div>
+        <div class="tide-row">
+          <div><strong>مد صغير</strong><div style="font-size:12px;color:var(--muted);">14:03</div></div>
+          <div style="font-weight:700;color:#60a5fa;">1.01 م</div>
+        </div>
+        <div class="tide-row next">
+          <div><strong style="color:#f87171;">مد كبير (التالي)</strong><div style="font-size:12px;color:var(--muted);">20:26</div></div>
+          <div style="font-weight:800;color:#f87171;">2.80 م</div>
+        </div>
+        <div class="tide-row">
+          <div><strong>مد صغير</strong><div style="font-size:12px;color:var(--muted);">02:53</div></div>
+          <div style="font-weight:700;color:#60a5fa;">0.92 م</div>
+        </div>
+        <div class="tide-row">
+          <div><strong>مد كبير</strong><div style="font-size:12px;color:var(--muted);">09:08</div></div>
+          <div style="font-weight:700;color:#f87171;">2.51 م</div>
+        </div>
+        <div class="tip-box">أفضل وقت للصيد: ساعتين قبل المد الكبير ومع هدوء اتجاه الرياح.</div>
       </div>
     </section>
 
     <!-- 4. أحسن الأوقات والأسماك -->
     <section id="page-best" class="page">
       <div class="card">
-        <div class="card-title"><span>⏰ أحسن أوقات الصيد اليوم</span></div>
-        <div class="tide-row high"><div><strong>18:39 – 21:09 (ممتاز)</strong><div class="muted">مد صاعد + غروب + ريح خفيفة</div></div><div class="stars">★★★</div></div>
-        <div class="tide-row"><div><strong>06:09 – 08:39 (غداً)</strong><div class="muted">مد صاعد + فجر + ريح خفيفة</div></div><div class="stars">★★★</div></div>
+        <div class="card-title">أحسن أوقات الصيد</div>
+        <div class="tide-row">
+          <div><strong>18:39 - 21:09</strong><div style="font-size:12px;color:var(--muted);">المد صاعد + الغروب + رياح خفيفة</div></div>
+          <span class="badge badge-green">ممتاز ★★★</span>
+        </div>
+        <div class="tide-row">
+          <div><strong>04:09 - 05:39 (غداً)</strong><div style="font-size:12px;color:var(--muted);">المد صاعد + الليل</div></div>
+          <span class="badge badge-green">ممتاز ★★★</span>
+        </div>
+        <div class="tide-row">
+          <div><strong>06:09 - 08:39 (غداً)</strong><div style="font-size:12px;color:var(--muted);">الفجر + رياح شمالية غربية خفيفة</div></div>
+          <span class="badge badge-green">ممتاز ★★★</span>
+        </div>
       </div>
+
       <div class="card">
-        <div class="card-title"><span>🐟 الأسماك المستهدفة</span></div>
+        <div class="card-title">الأسماك المستهدفة اليوم</div>
         <div class="fish-grid">
-          <div class="fish-card"><div class="fish-name">دنيس (دوراد)</div><div class="stars">★★★</div><div class="muted">الطعم: سرطانات أو دود بحر</div></div>
-          <div class="fish-card"><div class="fish-name">قاروص</div><div class="stars">★★★</div><div class="muted">الطعم: سبيط أو طعم صناعي</div></div>
-          <div class="fish-card"><div class="fish-name">شرغوش</div><div class="stars">★★☆</div><div class="muted">الطعم: جمبري صغير</div></div>
-          <div class="fish-card"><div class="fish-name">لوت / كوربينا</div><div class="stars">★★☆</div><div class="muted">الطعم: دود كبير أو سردين</div></div>
+          <div class="fish-card"><h4>القاروص (الدرعي)</h4><div class="stars">★★★</div><p>الطعم المفضل: طعم حي أو رابالا</p></div>
+          <div class="fish-card"><h4>الدنيس (دوراد)</h4><div class="stars">★★★</div><p>الطعم: سرطان أخضر أو دود بحر</p></div>
+          <div class="fish-card"><h4>الشرغوش (سار)</h4><div class="stars">★★★</div><p>الطعم: جمبري أو سردين</p></div>
+          <div class="fish-card"><h4>المرمور / اللوت</h4><div class="stars">★★★</div><p>الطعم: دود كبير أو سردين طازج</p></div>
         </div>
       </div>
     </section>
@@ -320,13 +330,16 @@
     <!-- 5. تقويم الصياد -->
     <section id="page-calendar" class="page">
       <div class="card">
-        <div class="card-title"><span>🌙 تقويم الصياد والمنازل</span></div>
-        <p class="muted" style="margin-bottom:10px;">متابعة نشاط الأسماك والغوص الليلي حسب حركة القمر ودرجة حرارة الماء.</p>
-        <div class="tip-box">
-          <strong>المعرفة التقليدية:</strong> تنشط أسماك السبيط والحبار قرب الساحل خاصة في الليالي الهادئة. يُفضّل استخدام طعم طبيعي طازج أو مضيء.
+        <div class="card-title">
+          <span>تقويم الصياد (المنازل)</span>
+          <span class="badge badge-amber">منزلة 13/28</span>
         </div>
-        <div class="tip-box" style="border-right-color:var(--success);margin-top:10px;">
-          <strong>معلومة علمية:</strong> ساعات الفجر والغروب هي الأعلى نشاطاً للأسماك المفترسة بسبب اعتدال الإضاءة وتوفر الفرائس قرب الشاطئ.
+        <h3 style="margin-bottom:8px; color:var(--accent-2);">الهَنْعة — موسم الحبار</h3>
+        <div class="tip-box">
+          <strong>المعرفة التقليدية:</strong> موسم نشاط الحبار والأسماك القريبة من الشاطئ خاصة في الليالي الهادئة. يُنصح باستخدام طعوم لامعة أو سردين طازج، وأوزان 50-60 جم حسب شدة التيار.
+        </div>
+        <div class="tip-box" style="border-color:rgba(16,185,129,0.5);">
+          <strong>التقويم العلمي:</strong> ازدهار البلانكتون يجذب الأسماك الصغيرة والمفترسات قرب الساحل، وأفضل فترات التغذية عند الفجر وعند الغروب.
         </div>
       </div>
     </section>
@@ -334,139 +347,143 @@
     <!-- 6. مجتمع الصيادين -->
     <section id="page-community" class="page">
       <div class="card">
-        <div class="card-title"><span>🤝 مجتمع الصيادين</span></div>
-        <div id="community-posts">
-          <div class="post-card">
-            <strong>أحمد محمود</strong>
-            <div class="post-meta">📍 الإسكندرية • اليوم</div>
-            <div>صيد دنيس 1.2 كجم قرب الصخور.</div>
-            <span class="tag">🌊 موج 0.9 م</span>
-            <span class="tag">🧭 شمال غرب (NW) 10 كم/س</span>
-          </div>
-        </div>
+        <div class="card-title">شارك صيدك الجديد</div>
+        <input id="catchName" class="form-input" type="text" value="توفيق محمد" placeholder="اسم الصياد" />
+        <input id="catchFish" class="form-input" type="text" placeholder="نوع السمك (مثال: دنيس / قاروص)" />
+        <input id="catchWeight" class="form-input" type="text" placeholder="الوزن والطول (مثال: 1.5 كجم)" />
+        <button class="btn btn-pwa" onclick="addPost()">+ نشر في مجتمع الصيادين</button>
       </div>
-      <div class="card">
-        <div class="card-title"><span>➕ شارك صيدك</span></div>
-        <input id="post-name" type="text" placeholder="اسمك" />
-        <input id="post-fish" type="text" placeholder="نوع السمك والوزن (مثال: قاروص 1.5 كجم)" />
-        <input id="post-wind" type="text" placeholder="اتجاه الرياح (مثال: شمالية غربية 12 كم/س)" />
-        <button class="btn btn-install" onclick="addCommunityPost()">نشر المشاركة</button>
+
+      <div id="postsList">
+        <div class="post">
+          <div class="post-head"><span>توفيق محمد</span><span class="badge badge-cyan">دنيس × 1</span></div>
+          <div class="post-meta">📍 الإسكندرية • موج 1.1م • رياح شمالية غربية 10 كم/س</div>
+          <p style="font-size:13px;">الوزن: 2 كجم — صيد موفق بفضل الله.</p>
+        </div>
+        <div class="post">
+          <div class="post-head"><span>توفيق محمد</span><span class="badge badge-cyan">شرغوش × 2</span></div>
+          <div class="post-meta">📍 الإسكندرية • موج 0.9م • رياح غربية 8 كم/س</div>
+          <p style="font-size:13px;">الوزن الإجمالي: 1.2 كجم — البحر ممتاز وقت الغروب.</p>
+        </div>
       </div>
     </section>
 
     <!-- 7. دليل المبتدئ -->
     <section id="page-guide" class="page">
       <div class="card">
-        <div class="card-title"><span>📚 دليل المبتدئ والعُقد</span></div>
-        <div class="accordion-item open">
-          <div class="accordion-head" onclick="this.parentElement.classList.toggle('open')"><span>عقدة بالومار (Palomar)</span><span>▼</span></div>
-          <div class="accordion-body">الأقوى والأسهل لربط السنارة ذات العين أو المدور (Swivel).</div>
-        </div>
-        <div class="accordion-item">
-          <div class="accordion-head" onclick="this.parentElement.classList.toggle('open')"><span>عقدة كلينش المحسنة</span><span>▼</span></div>
-          <div class="accordion-body">العقدة الكلاسيكية الموثوقة لربط السنارة والخيط.</div>
-        </div>
-        <div class="accordion-item">
-          <div class="accordion-head" onclick="this.parentElement.classList.toggle('open')"><span>عقدة باريل (وصل)</span><span>▼</span></div>
-          <div class="accordion-body">لوصل خيط الأساس بخيط الترقيعة بنفس السماكة أو متقاربين.</div>
-        </div>
-        <div class="accordion-item">
-          <div class="accordion-head" onclick="this.parentElement.classList.toggle('open')"><span>عقدة الجراح (بوصلة)</span><span>▼</span></div>
-          <div class="accordion-body">لعمل فرع جانبي سريع وقوي لربط السنارة.</div>
-        </div>
+        <div class="card-title">دليل المبتدئ — العُقد والنصائح</div>
+        <details open>
+          <summary>عقدة بالومار (Palomar Knot)</summary>
+          <p>الأقوى والأسهل لربط السنارة بالعين أو المدور. تتحمل الشد العالي مع خيوط النايلون والبريد.</p>
+        </details>
+        <details>
+          <summary>عقدة كلينش المحسنة (Improved Clinch)</summary>
+          <p>العقدة الكلاسيكية لربط السنارة بالعين بسرعة وثبات ممتاز.</p>
+        </details>
+        <details>
+          <summary>عقدة باريل (Barrel Knot)</summary>
+          <p>تُستخدم لوصل خيطين ببعضهما أو لتركيب الترقيعة بشكل متناسق.</p>
+        </details>
+        <details>
+          <summary>نصائح السلامة والغوص</summary>
+          <p>تحقق دائماً من اتجاه الرياح وسرعتها قبل النزول للبحر، وتأكد من معدات الغوص والسباحة والاتصال بالقرش لمعدات الغوص للاستشارة.</p>
+        </details>
       </div>
     </section>
 
     <!-- 8. القرش والفيسبوك واللوكيشن -->
-    <section id="page-contact" class="page">
+    <section id="page-about" class="page">
       <div class="card" style="text-align:center;">
-        <svg viewBox="0 0 512 512" style="width:76px;height:76px;margin-bottom:8px;">
-          <rect width="512" height="512" rx="112" fill="#071923"/>
-          <circle cx="256" cy="256" r="190" fill="#0b2535" stroke="#00b4d8" stroke-width="18"/>
-          <path d="M135 280c45-62 125-92 215-72-25 18-32 42-28 66 28 8 50 2 62-12-4 34-26 56-68 60-68 6-130-8-181-42z" fill="#00b4d8"/>
-          <path d="M210 218l28-58c16 14 28 32 34 52" fill="#00b4d8"/>
-          <circle cx="305" cy="246" r="8" fill="#071923"/>
-          <path d="M110 340q35-18 70 0t70 0 70 0 70 0" fill="none" stroke="#48cae4" stroke-width="14" stroke-linecap="round"/>
-        </svg>
-        <h2 style="font-size:18px;margin-bottom:4px;">القرش لمعدات الغوص والسباحة</h2>
-        <p class="muted" style="margin-bottom:14px;">معدات غوص وسباحة وصيد — الإسكندرية</p>
+        <img src="./icons/icon-192.png" alt="لوجو القرش" style="width:90px;height:90px;border-radius:50%;border:3px solid var(--accent);margin-bottom:10px;" />
+        <h2 style="font-size:20px;margin-bottom:4px;">القرش لمعدات الغوص والسباحة</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">إدارة: توفيق محمد • الإسكندرية</p>
 
         <a class="btn btn-fb" href="https://www.facebook.com/share/1Erp7eUwhu/" target="_blank" rel="noopener">
-          📘 فتح صفحة الفيسبوك
+          فتح صفحة الفيسبوك (القرش لمعدات الغوص)
         </a>
         <a class="btn btn-wa" href="https://wa.me/201559993215" target="_blank" rel="noopener">
-          💬 تواصل عبر واتساب (00201559993215)
+          تواصل واتساب: 00201559993215
         </a>
         <a class="btn btn-call" href="tel:+201559993215">
-          📞 اتصال مباشر (00201559993215)
+          اتصال مباشر: 00201559993215
         </a>
         <a class="btn btn-map" href="https://maps.app.goo.gl/R2MBwnMdCxY7UmeKA" target="_blank" rel="noopener">
-          📍 فتح اللوكيشن على خرائط Google
+          فتح الموقع على خرائط Google (اللوكيشن)
         </a>
-        <button id="btn-install-app" class="btn btn-install" onclick="installPWA()">
-          📲 تثبيت التطبيق على أندرويد
+        <button class="btn btn-pwa" onclick="triggerInstall()">
+          📲 تثبيت التطبيق على هاتف الأندرويد
         </button>
       </div>
     </section>
-
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="showPage('page-home', this)"><span class="ico">🏠</span><span>الرئيسية</span></button>
-    <button class="nav-btn" onclick="showPage('page-week', this)"><span class="ico">📅</span><span>الأسبوع</span></button>
-    <button class="nav-btn" onclick="showPage('page-tide', this)"><span class="ico">🌊</span><span>المد</span></button>
-    <button class="nav-btn" onclick="showPage('page-best', this)"><span class="ico">🐟</span><span>الأوقات</span></button>
-    <button class="nav-btn" onclick="showPage('page-calendar', this)"><span class="ico">🌙</span><span>التقويم</span></button>
-    <button class="nav-btn" onclick="showPage('page-community', this)"><span class="ico">🤝</span><span>المجتمع</span></button>
-    <button class="nav-btn" onclick="showPage('page-guide', this)"><span class="ico">📚</span><span>الدليل</span></button>
-    <button class="nav-btn" onclick="showPage('page-contact', this)"><span class="ico">🦈</span><span>القرش</span></button>
+    <button class="nav-btn active" onclick="showPage('home', this)"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button class="nav-btn" onclick="showPage('week', this)"><span class="ico">📅</span><span>الأسبوع</span></button>
+    <button class="nav-btn" onclick="showPage('tides', this)"><span class="ico">🌊</span><span>المد</span></button>
+    <button class="nav-btn" onclick="showPage('best', this)"><span class="ico">🐟</span><span>الأوقات</span></button>
+    <button class="nav-btn" onclick="showPage('calendar', this)"><span class="ico">🌙</span><span>التقويم</span></button>
+    <button class="nav-btn" onclick="showPage('community', this)"><span class="ico">👥</span><span>المجتمع</span></button>
+    <button class="nav-btn" onclick="showPage('guide', this)"><span class="ico">📚</span><span>الدليل</span></button>
+    <button class="nav-btn" onclick="showPage('about', this)"><span class="ico">🦈</span><span>القرش</span></button>
   </nav>
+
+  <div id="installModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal">
+      <h3 style="margin-bottom:10px;">تثبيت تطبيق القرش على أندرويد</h3>
+      <p style="font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:14px;">
+        1. افتح الموقع في متصفح <strong>Google Chrome</strong>.<br/>
+        2. اضغط على زر القائمة (⋮) في أعلى المتصفح.<br/>
+        3. اختر <strong>تثبيت التطبيق (Install app)</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.
+      </p>
+      <button class="btn btn-pwa" style="margin-bottom:0;" onclick="document.getElementById('installModal').classList.remove('open')">حسناً</button>
+    </div>
+  </div>
 
   <script>
     function showPage(id, btn) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+      document.getElementById('page-' + id).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function addCommunityPost() {
-      const name = document.getElementById('post-name').value.trim() || 'صياد';
-      const fish = document.getElementById('post-fish').value.trim();
-      const wind = document.getElementById('post-wind').value.trim() || 'شمالية غربية (NW)';
-      if (!fish) return;
-      const box = document.getElementById('community-posts');
+    function addPost() {
+      const name = document.getElementById('catchName').value.trim() || 'توفيق محمد';
+      const fish = document.getElementById('catchFish').value.trim();
+      const weight = document.getElementById('catchWeight').value.trim() || '1 كجم';
+      if (!fish) { alert('يرجى كتابة نوع السمك أولاً'); return; }
+      const list = document.getElementById('postsList');
       const div = document.createElement('div');
-      div.className = 'post-card';
-      div.innerHTML = `<strong>${name}</strong><div class="post-meta">📍 الإسكندرية • الآن</div><div>${fish}</div><span class="tag">🧭 ${wind}</span>`;
-      box.prepend(div);
-      document.getElementById('post-fish').value = '';
-      document.getElementById('post-wind').value = '';
+      div.className = 'post';
+      div.innerHTML = `<div class="post-head"><span>${name}</span><span class="badge badge-cyan">${fish} × 1</span></div>
+        <div class="post-meta">📍 الإسكندرية • موج 0.8م • رياح شمالية غربية 13 كم/س</div>
+        <p style="font-size:13px;">الوزن: ${weight} — تم النشر الآن.</p>`;
+      list.prepend(div);
+      document.getElementById('catchFish').value = '';
+      document.getElementById('catchWeight').value = '';
     }
 
-    // PWA Installation
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
     });
 
-    async function installPWA() {
+    async function triggerInstall() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
         await deferredPrompt.userChoice;
         deferredPrompt = null;
       } else {
-        alert('لتثبيت التطبيق على أندرويد: افتح قائمة المتصفح (⋮) ثم اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق".');
+        document.getElementById('installModal').classList.add('open');
       }
     }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then((reg) => console.log('تم تسجيل Service Worker بنجاح:', reg.scope))
-          .catch((err) => console.log('فشل تسجيل Service Worker:', err));
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
