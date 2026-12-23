@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="108" fill="#06151f"/>
-  <circle cx="256" cy="256" r="220" fill="#0c2738" stroke="#00c6ff" stroke-width="16"/>
-  <path d="M128 348 C185 260, 255 155, 286 112 C276 205, 315 265, 390 348 Z" fill="#00c6ff"/>
-  <path d="M210 250 C245 190, 270 140, 286 112 C274 175, 265 215, 256 250 Z" fill="#bae6fd" opacity="0.85"/>
-  <path d="M96 362 Q176 322 256 362 T416 362" fill="none" stroke="#22d3ee" stroke-width="16" stroke-linecap="round"/>
-  <path d="M128 398 Q192 368 256 398 T384 398" fill="none" stroke="#00c6ff" stroke-width="12" stroke-linecap="round" opacity="0.7"/>
+  <rect width="512" height="512" rx="112" fill="#071923"/>
+  <circle cx="256" cy="256" r="196" fill="#0c2635" stroke="#00d2ff" stroke-width="14"/>
+  <path d="M96 286C144 222 224 190 320 190L360 110L352 198C400 214 432 246 448 270C400 294 352 302 288 302C224 302 176 326 128 358L144 294L96 286Z" fill="#00d2ff"/>
+  <path d="M192 302L160 366L240 326" fill="#0284c7"/>
+  <circle cx="376" cy="238" r="16" fill="#071923"/>
+  <path d="M112 390C176 366 240 414 304 390C352 374 392 390 416 406" stroke="#38bdf8" stroke-width="18" stroke-linecap="round" fill="none"/>
 </svg>

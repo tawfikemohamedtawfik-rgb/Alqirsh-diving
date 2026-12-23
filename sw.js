@@ -1,12 +1,9 @@
-const CACHE_NAME = 'al-qirsh-pwa-v3';
+const CACHE_NAME = 'alqirsh-diving-v1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/icon.svg'
+  './icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
