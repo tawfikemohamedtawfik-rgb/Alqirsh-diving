@@ -17,7 +17,7 @@
       --bg-dark: #06151f;
       --bg-card: #0c2332;
       --bg-card-alt: #0f2c3f;
-      --border: #19445e;
+      --border: #1b4b66;
       --accent: #00c6ff;
       --accent-2: #22d3ee;
       --green: #10b981;
@@ -58,26 +58,96 @@
       border: none; color: #fff; font-weight: 700; cursor: pointer;
     }
     main { max-width: 680px; margin: 0 auto; padding: 12px; }
-    section.app-section {
-      display: block;
-      scroll-margin-top: 72px;
-    }
+    section.app-section { display: block; scroll-margin-top: 72px; }
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 15px; margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      border-radius: 20px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.32);
     }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .live-tag { font-size: 13px; color: var(--accent-2); font-weight: 600; }
+    .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+    .day-btn {
+      background: #102b3c; border: 1px solid #1e4d68;
+      color: #dbeafe; padding: 7px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer; font-weight: 600;
+    }
+    .day-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #22d3ee);
+      color: #031520; font-weight: 800; border-color: transparent;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+    }
+    .sea-status-line {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-size: 20px; font-weight: 800; color: #38bdf8; margin-bottom: 14px;
+    }
+    .status-dot {
+      width: 18px; height: 18px; border-radius: 50%; background: #3b82f6;
+      box-shadow: 0 0 10px rgba(59,130,246,0.7); flex-shrink: 0;
+    }
+    .wind-banner {
+      background: #0a202e; border: 1px solid #1f5573; border-radius: 16px;
+      padding: 14px; display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+    }
+    .wind-arrow-box {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: #0f3649; border: 1px solid #1f6b8a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: #22d3ee; flex-shrink: 0;
+    }
+    .wind-info { flex: 1; }
+    .wind-info .lbl { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .wind-info .val { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.35; }
+    .tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .tri-item {
+      background: #091d29; border: 1px solid #183d54;
+      border-radius: 16px; padding: 12px 6px; text-align: center;
+    }
+    .tri-item .ico { font-size: 22px; margin-bottom: 6px; display: block; }
+    .tri-item .lbl { font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .tri-item .val { font-size: 16px; font-weight: 800; color: #38bdf8; }
+
+    /* Calendar compact card */
+    .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; }
+    .cal-hijri { color: #38bdf8; font-weight: 700; }
+    .cal-greg { color: #e2e8f0; font-weight: 600; }
+    .cal-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .cal-moon { font-size: 38px; line-height: 1; flex-shrink: 0; }
+    .cal-text { flex: 1; }
+    .cal-text h3 { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+    .cal-text p { font-size: 13px; color: #4ade80; font-weight: 700; }
+    .cal-btn {
+      background: #103247; border: 1px solid #1e5b7d; color: #38bdf8;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      text-decoration: none; white-space: nowrap;
+    }
+
+    /* Quick Contact / Brand Card (matching screenshot bottom card) */
+    .brand-quick-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .brand-quick-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #fff; }
+    .brand-quick-link { font-size: 13px; color: #cbd5e1; text-decoration: underline; white-space: nowrap; }
+    .brand-quick-phone { text-align: center; font-size: 14px; color: #7dd3fc; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
+    .quick-grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .qbtn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 10px; border-radius: 14px; text-decoration: none;
+      font-size: 15px; font-weight: 700; color: #fff;
+    }
+    .qbtn-fb { background: #1877f2; }
+    .qbtn-wa { background: #134e3a; border: 1px solid #1f7a5a; color: #dcfce7; }
+    .qbtn-call { background: #0f3640; border: 1px solid #1d6475; color: #67e8f9; }
+    .qbtn-map { background: #112233; border: 1px solid #264866; color: #f8fafc; }
+
+    /* Existing shared styles */
     .score-row { display: flex; align-items: center; gap: 14px; }
     .ring {
-      width: 88px; height: 88px; border-radius: 50%;
+      width: 82px; height: 82px; border-radius: 50%;
       background: conic-gradient(var(--green) 76%, #183a4f 0);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .ring-inner {
-      width: 68px; height: 68px; border-radius: 50%; background: var(--bg-card);
+      width: 64px; height: 64px; border-radius: 50%; background: var(--bg-card);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 19px; color: var(--green);
+      font-weight: 800; font-size: 18px; color: var(--green);
     }
     .badge {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
@@ -90,20 +160,6 @@
       background: #081b27; border: 1px solid #163d56; border-radius: 12px;
       padding: 10px 12px; margin-top: 10px; font-size: 13px; line-height: 1.6; color: #dbeafe;
     }
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-    .stat-item {
-      background: var(--bg-card-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; text-align: center;
-    }
-    .stat-item .label { font-size: 12px; color: var(--muted); }
-    .stat-item .val { font-size: 17px; font-weight: 700; margin-top: 2px; color: #fff; }
-    .stat-item .sub { font-size: 11px; color: var(--accent-2); margin-top: 2px; }
-    .days-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
-    .day-btn {
-      background: var(--bg-card-alt); border: 1px solid var(--border);
-      color: var(--muted); padding: 6px 13px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer;
-    }
-    .day-btn.active { background: var(--accent); color: #04131c; font-weight: 700; border-color: var(--accent); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 5px; text-align: center; border-bottom: 1px solid rgba(25,68,94,0.6); }
     th { color: var(--accent-2); font-weight: 700; background: rgba(0,0,0,0.2); }
@@ -128,10 +184,6 @@
       font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
       margin-bottom: 10px; color: #fff;
     }
-    .btn-fb { background: #1877f2; }
-    .btn-wa { background: #16a34a; }
-    .btn-call { background: #0284c7; }
-    .btn-map { background: #ea580c; }
     .btn-pwa { background: linear-gradient(135deg, #0ea5e9, #06b6d4); }
     .post {
       background: var(--bg-card-alt); border: 1px solid var(--border);
@@ -144,27 +196,21 @@
       background: #081b27; border: 1px solid var(--border); color: #fff;
       font-size: 14px; margin-bottom: 8px;
     }
-    details {
-      background: var(--bg-card-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 8px;
-    }
-    summary { font-weight: 700; font-size: 14px; cursor: pointer; color: #fff; }
-    details p { font-size: 13px; color: #cbd5e1; margin-top: 8px; line-height: 1.6; }
 
-    /* Compact bottom navigation so ALL 8 items fit on mobile screen without hiding القرش */
+    /* 7-item bottom nav (الدليل removed) */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: rgba(6, 21, 31, 0.98); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(8, 1fr);
-      padding: 4px 2px; gap: 1px;
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      padding: 5px 2px; gap: 2px;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
-      font-size: 9.5px; padding: 5px 1px; border-radius: 8px;
+      font-size: 10px; padding: 5px 1px; border-radius: 8px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; cursor: pointer; text-decoration: none; white-space: nowrap;
     }
-    .nav-btn .ico { font-size: 16px; line-height: 1.1; }
+    .nav-btn .ico { font-size: 17px; line-height: 1.1; }
     .nav-btn.active { color: var(--accent); background: rgba(0,198,255,0.14); font-weight: 700; }
 
     .modal-backdrop {
@@ -194,11 +240,92 @@
   </header>
 
   <main>
-    <!-- 1. الرئيسية وحالة البحر -->
+    <!-- 1. الرئيسية بالشكل الجديد المطلوب -->
     <section id="sec-home" class="app-section">
+      <!-- بطاقة حالة البحر على الشاطئ -->
       <div class="card">
         <div class="card-title">
-          <span>تحليل ذكي لظروف الصيد والبحر</span>
+          <span>حالة البحر على الشاطئ</span>
+          <span class="live-tag">تحديث مباشر</span>
+        </div>
+
+        <div class="days-row">
+          <button class="day-btn active" onclick="selectDay(this, 'حركة خفيفة على الشاطئ', 'شمالية غربية (NW) • 13 كم/س', '0.8 m', '5 s', '0.1 m/s')">اليوم</button>
+          <button class="day-btn" onclick="selectDay(this, 'بحر هادئ ومناسب', 'شمالية (N) • 10 كم/س', '0.6 m', '4 s', '0.1 m/s')">الاثنين</button>
+          <button class="day-btn" onclick="selectDay(this, 'متموج خفيف', 'شمالية غربية (NW) • 15 كم/س', '0.9 m', '6 s', '0.2 m/s')">الثلاثاء</button>
+          <button class="day-btn" onclick="selectDay(this, 'مناسب للصيد', 'غربية (W) • 11 كم/س', '0.7 m', '5 s', '0.1 m/s')">الأربعاء</button>
+        </div>
+
+        <div class="sea-status-line">
+          <span class="status-dot"></span>
+          <span id="seaStatusText">حركة خفيفة على الشاطئ</span>
+        </div>
+
+        <div class="wind-banner">
+          <div class="wind-arrow-box">↖</div>
+          <div class="wind-info">
+            <div class="lbl">اتجاه الرياح الحالي</div>
+            <div class="val" id="windText">شمالية غربية (NW) • 13 كم/س</div>
+          </div>
+        </div>
+
+        <div class="tri-grid">
+          <div class="tri-item">
+            <span class="ico">🌊</span>
+            <div class="lbl">الأمواج</div>
+            <div class="val" id="waveVal">0.8 m</div>
+          </div>
+          <div class="tri-item">
+            <span class="ico">⏱️</span>
+            <div class="lbl">الفترة</div>
+            <div class="val" id="periodVal">5 s</div>
+          </div>
+          <div class="tri-item">
+            <span class="ico">🌀</span>
+            <div class="lbl">التيار</div>
+            <div class="val" id="currentVal">0.1 m/s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة تقويم الصياد (المنازل) -->
+      <div class="card">
+        <div class="cal-top">
+          <span class="cal-hijri">📅 5 محرم 1448 هـ</span>
+          <span class="cal-greg">21 يونيو 2026</span>
+        </div>
+        <div class="cal-body">
+          <div class="cal-moon">🌙</div>
+          <div class="cal-text">
+            <h3>تقويم الصياد (المنازل)</h3>
+            <p>🌱 الهنعة (منزلة 13/28)</p>
+          </div>
+          <a class="cal-btn" href="#sec-calendar">التفاصيل ←</a>
+        </div>
+      </div>
+
+      <!-- بطاقة القرش لمعدات الغوص والسباحة -->
+      <div class="card" id="sec-about">
+        <div class="brand-quick-head">
+          <div class="brand-quick-title">
+            <span>🦈</span>
+            <span>القرش لمعدات الغوص والسباحة</span>
+          </div>
+          <a class="brand-quick-link" href="https://www.facebook.com/share/1Erp7eUwhu/" target="_blank" rel="noopener">عرض الصفحة</a>
+        </div>
+        <div class="brand-quick-phone">00201559993215</div>
+        <div class="quick-grid-2x2">
+          <a class="qbtn qbtn-fb" href="https://www.facebook.com/share/1Erp7eUwhu/" target="_blank" rel="noopener">فيسبوك 📘</a>
+          <a class="qbtn qbtn-wa" href="https://wa.me/201559993215" target="_blank" rel="noopener">واتساب 💬</a>
+          <a class="qbtn qbtn-call" href="tel:+201559993215">اتصال مباشر 📞</a>
+          <a class="qbtn qbtn-map" href="https://maps.app.goo.gl/R2MBwnMdCxY7UmeKA" target="_blank" rel="noopener">اللوكيشن 📍</a>
+        </div>
+      </div>
+
+      <!-- تحليل ذكي -->
+      <div class="card">
+        <div class="card-title">
+          <span>تحليل ذكي لظروف الصيد</span>
           <span class="badge badge-cyan">اليوم</span>
         </div>
         <div class="score-row">
@@ -210,38 +337,6 @@
             </p>
           </div>
         </div>
-        <div class="tip-box">
-          بحر متموج بشكل مناسب مع حركة خفيفة — اضطراب مثالي، الأسماك تقترب من الشاطئ والصخور.
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>حالة البحر والرياح الحالية</span>
-          <span class="badge badge-cyan">محدّث</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-item">
-            <div class="label">الرياح والسرعة</div>
-            <div class="val">13 كم/س</div>
-            <div class="sub">شمالية غربية (NW) ↖</div>
-          </div>
-          <div class="stat-item">
-            <div class="label">اتجاه الرياح كتابةً</div>
-            <div class="val" style="font-size:15px;">شمالي غربي</div>
-            <div class="sub">هبّات خفيفة حتى 18 كم/س</div>
-          </div>
-          <div class="stat-item">
-            <div class="label">ارتفاع الأمواج</div>
-            <div class="val">0.8 م</div>
-            <div class="sub">الفترة: 5 ثوانٍ</div>
-          </div>
-          <div class="stat-item">
-            <div class="label">التيار البحري</div>
-            <div class="val">0.1 م/ث</div>
-            <div class="sub">حرارة الماء: 24°م</div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -249,14 +344,6 @@
     <section id="sec-week" class="app-section">
       <div class="card">
         <div class="card-title">توقعات الأسبوع واتجاه الرياح</div>
-        <div class="days-row">
-          <button class="day-btn active" onclick="selectDay(this)">اليوم</button>
-          <button class="day-btn" onclick="selectDay(this)">الاثنين</button>
-          <button class="day-btn" onclick="selectDay(this)">الثلاثاء</button>
-          <button class="day-btn" onclick="selectDay(this)">الأربعاء</button>
-          <button class="day-btn" onclick="selectDay(this)">الخميس</button>
-          <button class="day-btn" onclick="selectDay(this)">الجمعة</button>
-        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -341,7 +428,7 @@
     <section id="sec-calendar" class="app-section">
       <div class="card">
         <div class="card-title">
-          <span>تقويم الصياد (المنازل)</span>
+          <span>تقويم الصياد (المنازل) — التفاصيل</span>
           <span class="badge badge-amber">منزلة 13/28</span>
         </div>
         <h3 style="margin-bottom:8px; color:var(--accent-2);">الهَنْعة — موسم الحبار</h3>
@@ -377,56 +464,9 @@
         </div>
       </div>
     </section>
-
-    <!-- 7. دليل المبتدئ -->
-    <section id="sec-guide" class="app-section">
-      <div class="card">
-        <div class="card-title">دليل المبتدئ — العُقد والنصائح</div>
-        <details open>
-          <summary>عقدة بالومار (Palomar Knot)</summary>
-          <p>الأقوى والأسهل لربط السنارة بالعين أو المدور. تتحمل الشد العالي مع خيوط النايلون والبريد.</p>
-        </details>
-        <details>
-          <summary>عقدة كلينش المحسنة (Improved Clinch)</summary>
-          <p>العقدة الكلاسيكية لربط السنارة بالعين بسرعة وثبات ممتاز.</p>
-        </details>
-        <details>
-          <summary>عقدة باريل (Barrel Knot)</summary>
-          <p>تُستخدم لوصل خيطين ببعضهما أو لتركيب الترقيعة بشكل متناسق.</p>
-        </details>
-        <details>
-          <summary>نصائح السلامة والغوص</summary>
-          <p>تحقق دائماً من اتجاه الرياح وسرعتها قبل النزول للبحر، وتأكد من معدات الغوص والسباحة والاتصال بالقرش لمعدات الغوص للاستشارة.</p>
-        </details>
-      </div>
-    </section>
-
-    <!-- 8. القرش والفيسبوك واللوكيشن -->
-    <section id="sec-about" class="app-section">
-      <div class="card" style="text-align:center;">
-        <img src="./icons/icon-192.png" alt="لوجو القرش" style="width:86px;height:86px;border-radius:50%;border:3px solid var(--accent);margin-bottom:10px;" />
-        <h2 style="font-size:19px;margin-bottom:4px;">القرش لمعدات الغوص والسباحة</h2>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">إدارة: توفيق محمد • الإسكندرية</p>
-
-        <a class="btn btn-fb" href="https://www.facebook.com/share/1Erp7eUwhu/" target="_blank" rel="noopener">
-          فتح صفحة الفيسبوك (القرش لمعدات الغوص)
-        </a>
-        <a class="btn btn-wa" href="https://wa.me/201559993215" target="_blank" rel="noopener">
-          تواصل واتساب: 00201559993215
-        </a>
-        <a class="btn btn-call" href="tel:+201559993215">
-          اتصال مباشر: 00201559993215
-        </a>
-        <a class="btn btn-map" href="https://maps.app.goo.gl/R2MBwnMdCxY7UmeKA" target="_blank" rel="noopener">
-          فتح الموقع على خرائط Google (اللوكيشن)
-        </a>
-        <button class="btn btn-pwa" onclick="triggerInstall()">
-          📲 تثبيت التطبيق على هاتف الأندرويد
-        </button>
-      </div>
-    </section>
   </main>
 
+  <!-- 7 buttons in bottom navigation (الدليل removed) -->
   <nav class="bottom-nav">
     <a class="nav-btn active" href="#sec-home" onclick="setActiveNav(this)"><span class="ico">🏠</span><span>الرئيسية</span></a>
     <a class="nav-btn" href="#sec-week" onclick="setActiveNav(this)"><span class="ico">📅</span><span>الأسبوع</span></a>
@@ -434,7 +474,6 @@
     <a class="nav-btn" href="#sec-best" onclick="setActiveNav(this)"><span class="ico">🐟</span><span>الأوقات</span></a>
     <a class="nav-btn" href="#sec-calendar" onclick="setActiveNav(this)"><span class="ico">🌙</span><span>التقويم</span></a>
     <a class="nav-btn" href="#sec-community" onclick="setActiveNav(this)"><span class="ico">👥</span><span>المجتمع</span></a>
-    <a class="nav-btn" href="#sec-guide" onclick="setActiveNav(this)"><span class="ico">📚</span><span>الدليل</span></a>
     <a class="nav-btn" href="#sec-about" onclick="setActiveNav(this)"><span class="ico">🦈</span><span>القرش</span></a>
   </nav>
 
@@ -456,9 +495,14 @@
       el.classList.add('active');
     }
 
-    function selectDay(btn) {
+    function selectDay(btn, statusText, windText, waveVal, periodVal, currentVal) {
       document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      document.getElementById('seaStatusText').textContent = statusText;
+      document.getElementById('windText').textContent = windText;
+      document.getElementById('waveVal').textContent = waveVal;
+      document.getElementById('periodVal').textContent = periodVal;
+      document.getElementById('currentVal').textContent = currentVal;
     }
 
     function addPost() {
