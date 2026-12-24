@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-qirsh-pwa-v4';
+const CACHE_NAME = 'al-qirsh-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,9 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.url.includes('open-meteo.com')) {
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );

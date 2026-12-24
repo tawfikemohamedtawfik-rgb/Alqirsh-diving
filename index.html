@@ -52,10 +52,11 @@
       background: var(--bg-card-alt); border: 1px solid var(--border);
       color: var(--text); font-size: 11px; padding: 5px 9px; border-radius: 999px;
       display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap;
+      cursor: pointer;
     }
     .pill-install {
       background: linear-gradient(135deg, #0072ff, #00c6ff);
-      border: none; color: #fff; font-weight: 700; cursor: pointer;
+      border: none; color: #fff; font-weight: 700;
     }
     main { max-width: 680px; margin: 0 auto; padding: 12px; }
     section.app-section { display: block; scroll-margin-top: 72px; }
@@ -65,7 +66,7 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.32);
     }
     .card-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .live-tag { font-size: 13px; color: var(--accent-2); font-weight: 600; }
+    .live-tag { font-size: 12px; color: var(--accent-2); font-weight: 600; }
     .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
     .day-btn {
       background: #102b3c; border: 1px solid #1e4d68;
@@ -232,7 +233,7 @@
     </div>
     <div class="header-actions">
       <button id="installBtnTop" class="pill pill-install" onclick="triggerInstall()">📲 نزّله</button>
-      <span class="pill">📍 إسكندرية</span>
+      <button id="locPill" class="pill" onclick="requestGpsLocation()">📍 إسكندرية</button>
     </div>
   </header>
 
@@ -243,49 +244,25 @@
       <div class="card">
         <div class="card-title">
           <span>حالة البحر على الشط</span>
-          <span class="live-tag">تحديث أول بأول</span>
+          <span class="live-tag" id="liveStatusTag">جاري التحديث...</span>
         </div>
 
         <div class="days-row" id="daysRow">
-          <button type="button" class="day-btn active"
-            data-status="حركة خفيفة على الشط"
-            data-wind="شمالية غربية (NW) • 13 كم/س"
-            data-arrow="↖"
-            data-wave="0.8 m"
-            data-period="5 s"
-            data-current="0.1 m/s">النهاردة</button>
-          <button type="button" class="day-btn"
-            data-status="البحر هادي وعال العال"
-            data-wind="شمالية (N) • 10 كم/س"
-            data-arrow="↑"
-            data-wave="0.6 m"
-            data-period="4 s"
-            data-current="0.1 m/s">الاتنين</button>
-          <button type="button" class="day-btn"
-            data-status="موج خفيف وحلو"
-            data-wind="شمالية غربية (NW) • 15 كم/س"
-            data-arrow="↖"
-            data-wave="0.9 m"
-            data-period="6 s"
-            data-current="0.2 m/s">التلات</button>
-          <button type="button" class="day-btn"
-            data-status="جو تمام أوي للصيد"
-            data-wind="غربية (W) • 11 كم/س"
-            data-arrow="←"
-            data-wave="0.7 m"
-            data-period="5 s"
-            data-current="0.1 m/s">الأربع</button>
+          <button type="button" class="day-btn active" data-idx="0">النهاردة</button>
+          <button type="button" class="day-btn" data-idx="1">بكرة</button>
+          <button type="button" class="day-btn" data-idx="2">بعده</button>
+          <button type="button" class="day-btn" data-idx="3">اليوم 4</button>
         </div>
 
         <div class="sea-status-line">
-          <span class="status-dot"></span>
+          <span class="status-dot" id="statusDot"></span>
           <span id="seaStatusText">حركة خفيفة على الشط</span>
         </div>
 
         <div class="wind-banner">
           <div class="wind-arrow-box" id="windArrow">↖</div>
           <div class="wind-info">
-            <div class="lbl">اتجاه الهوا دلوقتي</div>
+            <div class="lbl">اتجاه الهوا وسرعته</div>
             <div class="val" id="windText">شمالية غربية (NW) • 13 كم/س</div>
           </div>
         </div>
@@ -312,8 +289,8 @@
       <!-- بطاقة تقويم الصياد -->
       <div class="card">
         <div class="cal-top">
-          <span class="cal-hijri">📅 5 محرم 1448 هـ</span>
-          <span class="cal-greg">21 يونيو 2026</span>
+          <span class="cal-hijri" id="hijriDate">📅 تقويم اليوم</span>
+          <span class="cal-greg" id="gregDate">--</span>
         </div>
         <div class="cal-body">
           <div class="cal-moon">🌙</div>
@@ -347,13 +324,13 @@
       <div class="card">
         <div class="card-title">
           <span>تقييم الجو للصيد النهاردة</span>
-          <span class="badge badge-cyan">النهاردة</span>
+          <span class="badge badge-cyan" id="scoreDayLabel">النهاردة</span>
         </div>
         <div class="score-row">
-          <div class="ring"><div class="ring-inner">76%</div></div>
+          <div class="ring" id="scoreRing"><div class="ring-inner" id="scorePct">76%</div></div>
           <div>
-            <span class="badge badge-green">الجو تمام أوي للصيد</span>
-            <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+            <span class="badge badge-green" id="scoreBadge">الجو تمام أوي للصيد</span>
+            <p style="font-size:13px; color:#cbd5e1; line-height:1.5;" id="scoreDesc">
               منوّر الدنيا يا <strong>توفيق محمد</strong>، البحر النهاردة عال العال ورزقه حلو. شد حيلك وربنا يرزقك!
             </p>
           </div>
@@ -369,20 +346,16 @@
           <table>
             <thead>
               <tr>
-                <th>الساعة</th>
+                <th>اليوم</th>
                 <th>الموج</th>
                 <th>الهوا واتجاهه</th>
-                <th>المية</th>
-                <th>المية طالعة ولا نازلة</th>
+                <th>الفترة</th>
+                <th>التيار</th>
               </tr>
             </thead>
-            <tbody>
-              <tr><td>00:00</td><td>1.0م</td><td>8 كم/س غربي ←</td><td>23°</td><td>1.2م نازل ↓</td></tr>
-              <tr><td>04:00</td><td>1.0م</td><td>7 كم/س غربي ←</td><td>23°</td><td>1.2م طالع ↑</td></tr>
-              <tr><td>08:00</td><td>0.9م</td><td>9 كم/س شمالي غربي ↖</td><td>23°</td><td>2.6م طالع ↑</td></tr>
-              <tr><td>12:00</td><td>0.9م</td><td>10 كم/س شمالي ↑</td><td>23°</td><td>1.4م نازل ↓</td></tr>
-              <tr class="highlight"><td>16:00</td><td>0.8م</td><td>13 كم/س شمالي غربي ↖</td><td>24°</td><td>1.4م طالع ↑</td></tr>
-              <tr><td>20:00</td><td>0.8م</td><td>9 كم/س غربي ←</td><td>24°</td><td>2.8م طالع ↑</td></tr>
+            <tbody id="weekTableBody">
+              <tr><td>النهاردة</td><td>0.8م</td><td>13 كم/س شمالي غربي ↖</td><td>5 ث</td><td>0.1 م/ث</td></tr>
+              <tr><td>بكرة</td><td>0.6م</td><td>10 كم/س شمالي ↑</td><td>4 ث</td><td>0.1 م/ث</td></tr>
             </tbody>
           </table>
         </div>
@@ -515,7 +488,162 @@
       el.classList.add('active');
     }
 
+    // إحداثيات إسكندرية الافتراضية لو المستخدم رفض الـ GPS
+    let currentLat = 31.2001;
+    let currentLon = 29.9187;
+    let dailyForecast = [];
+
+    const windDirArabic = (deg) => {
+      const dirs = [
+        { name: 'شمالية (N)', arrow: '↑' },
+        { name: 'شمالية شرقية (NE)', arrow: '↗' },
+        { name: 'شرقية (E)', arrow: '→' },
+        { name: 'جنوبية شرقية (SE)', arrow: '↘' },
+        { name: 'جنوبية (S)', arrow: '↓' },
+        { name: 'جنوبية غربية (SW)', arrow: '↙' },
+        { name: 'غربية (W)', arrow: '←' },
+        { name: 'شمالية غربية (NW)', arrow: '↖' }
+      ];
+      return dirs[Math.round((deg || 0) / 45) % 8];
+    };
+
+    const seaStatusFromWave = (h) => {
+      if (h < 0.5) return { text: 'البحر هادي وعال العال', color: '#10b981', score: 88, badge: 'ممتاز أوي للصيد' };
+      if (h < 1.0) return { text: 'حركة خفيفة على الشط', color: '#3b82f6', score: 76, badge: 'الجو تمام أوي للصيد' };
+      if (h < 1.5) return { text: 'موج خفيف وحلو', color: '#f59e0b', score: 62, badge: 'مناسب بحذر' };
+      return { text: 'الموج عالي.. خد بالك', color: '#ef4444', score: 38, badge: 'بلاش نزول النهاردة' };
+    };
+
+    function updateTodayDateLabels() {
+      const now = new Date();
+      try {
+        document.getElementById('gregDate').textContent = now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('hijriDate').textContent = '📅 ' + now.toLocaleDateString('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) {
+        document.getElementById('gregDate').textContent = now.toISOString().split('T')[0];
+      }
+    }
+
+    async function loadLiveSeaData(lat, lon, labelName) {
+      const tag = document.getElementById('liveStatusTag');
+      if (tag) tag.textContent = 'جاري جلب الطقس...';
+      if (labelName) document.getElementById('locPill').textContent = '📍 ' + labelName;
+
+      try {
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=wind_speed_10m_max,wind_direction_10m_dominant&timezone=auto&forecast_days=7`;
+        const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&daily=wave_height_max,wave_period_max&timezone=auto&forecast_days=7`;
+
+        const [wRes, mRes] = await Promise.all([fetch(weatherUrl), fetch(marineUrl)]);
+        const wData = await wRes.json();
+        const mData = await mRes.json();
+
+        const dayNames = ['الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+
+        dailyForecast = wData.daily.time.map((dateStr, i) => {
+          const d = new Date(dateStr + 'T12:00:00');
+          const label = i === 0 ? 'النهاردة' : (i === 1 ? 'بكرة' : dayNames[d.getDay()]);
+          const windSpeed = Math.round(wData.daily.wind_speed_10m_max[i] ?? 12);
+          const windDeg = wData.daily.wind_direction_10m_dominant[i] ?? 315;
+          const windInfo = windDirArabic(windDeg);
+          const waveNum = Number(mData.daily && mData.daily.wave_height_max && mData.daily.wave_height_max[i] != null ? mData.daily.wave_height_max[i] : 0.8);
+          const periodNum = Math.round(mData.daily && mData.daily.wave_period_max && mData.daily.wave_period_max[i] != null ? mData.daily.wave_period_max[i] : 5);
+          const statusObj = seaStatusFromWave(waveNum);
+
+          return {
+            label,
+            status: statusObj.text,
+            dotColor: statusObj.color,
+            score: statusObj.score,
+            scoreBadge: statusObj.badge,
+            windName: windInfo.name,
+            windSpeed,
+            windText: `${windInfo.name} • ${windSpeed} كم/س`,
+            arrow: windInfo.arrow,
+            wave: `${waveNum.toFixed(1)} m`,
+            period: `${periodNum} s`,
+            current: `${Math.max(0.1, waveNum * 0.12).toFixed(1)} m/s`
+          };
+        });
+
+        renderDayButtons();
+        renderWeekTable();
+        showDay(0);
+        if (tag) tag.textContent = 'تحديث حي ✓';
+      } catch (err) {
+        if (tag) tag.textContent = 'بيانات احتياطية';
+        // Fallback so buttons always work even offline
+        dailyForecast = [
+          { label: 'النهاردة', status: 'حركة خفيفة على الشط', dotColor: '#3b82f6', score: 76, scoreBadge: 'الجو تمام أوي للصيد', windName: 'شمالية غربية (NW)', windSpeed: 13, windText: 'شمالية غربية (NW) • 13 كم/س', arrow: '↖', wave: '0.8 m', period: '5 s', current: '0.1 m/s' },
+          { label: 'بكرة', status: 'البحر هادي وعال العال', dotColor: '#10b981', score: 85, scoreBadge: 'ممتاز أوي للصيد', windName: 'شمالية (N)', windSpeed: 10, windText: 'شمالية (N) • 10 كم/س', arrow: '↑', wave: '0.6 m', period: '4 s', current: '0.1 m/s' },
+          { label: 'بعده', status: 'موج خفيف وحلو', dotColor: '#f59e0b', score: 65, scoreBadge: 'مناسب بحذر', windName: 'شمالية غربية (NW)', windSpeed: 15, windText: 'شمالية غربية (NW) • 15 كم/س', arrow: '↖', wave: '0.9 m', period: '6 s', current: '0.2 m/s' },
+          { label: 'اليوم 4', status: 'جو تمام أوي للصيد', dotColor: '#3b82f6', score: 78, scoreBadge: 'الجو تمام أوي للصيد', windName: 'غربية (W)', windSpeed: 11, windText: 'غربية (W) • 11 كم/س', arrow: '←', wave: '0.7 m', period: '5 s', current: '0.1 m/s' }
+        ];
+        renderDayButtons();
+        renderWeekTable();
+        showDay(0);
+      }
+    }
+
+    function renderDayButtons() {
+      const daysRow = document.getElementById('daysRow');
+      if (!daysRow) return;
+      daysRow.innerHTML = dailyForecast.map((d, i) =>
+        `<button type="button" class="day-btn ${i === 0 ? 'active' : ''}" data-idx="${i}">${d.label}</button>`
+      ).join('');
+    }
+
+    function renderWeekTable() {
+      const tbody = document.getElementById('weekTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = dailyForecast.map((d, i) =>
+        `<tr class="${i === 0 ? 'highlight' : ''}">
+          <td>${d.label}</td>
+          <td>${d.wave}</td>
+          <td>${d.windSpeed} كم/س ${d.windName} ${d.arrow}</td>
+          <td>${d.period}</td>
+          <td>${d.current}</td>
+        </tr>`
+      ).join('');
+    }
+
+    function showDay(idx) {
+      const d = dailyForecast[idx];
+      if (!d) return;
+      document.getElementById('seaStatusText').textContent = d.status;
+      document.getElementById('statusDot').style.background = d.dotColor;
+      document.getElementById('windText').textContent = d.windText;
+      document.getElementById('windArrow').textContent = d.arrow;
+      document.getElementById('waveVal').textContent = d.wave;
+      document.getElementById('periodVal').textContent = d.period;
+      document.getElementById('currentVal').textContent = d.current;
+
+      document.getElementById('scoreDayLabel').textContent = d.label;
+      document.getElementById('scorePct').textContent = d.score + '%';
+      document.getElementById('scoreBadge').textContent = d.scoreBadge;
+      document.getElementById('scoreRing').style.background = `conic-gradient(${d.dotColor} ${d.score}%, #183a4f 0)`;
+    }
+
+    function requestGpsLocation() {
+      if (!navigator.geolocation) {
+        loadLiveSeaData(currentLat, currentLon, 'إسكندرية');
+        return;
+      }
+      document.getElementById('locPill').textContent = '📍 جاري التحديد...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          currentLat = pos.coords.latitude;
+          currentLon = pos.coords.longitude;
+          loadLiveSeaData(currentLat, currentLon, 'موقعك الحالي');
+        },
+        () => {
+          loadLiveSeaData(currentLat, currentLon, 'إسكندرية');
+        },
+        { timeout: 6000, enableHighAccuracy: false }
+      );
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      updateTodayDateLabels();
       const daysRow = document.getElementById('daysRow');
       if (daysRow) {
         daysRow.addEventListener('click', (e) => {
@@ -523,14 +651,10 @@
           if (!btn) return;
           daysRow.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          document.getElementById('seaStatusText').textContent = btn.dataset.status;
-          document.getElementById('windText').textContent = btn.dataset.wind;
-          document.getElementById('windArrow').textContent = btn.dataset.arrow;
-          document.getElementById('waveVal').textContent = btn.dataset.wave;
-          document.getElementById('periodVal').textContent = btn.dataset.period;
-          document.getElementById('currentVal').textContent = btn.dataset.current;
+          showDay(Number(btn.dataset.idx));
         });
       }
+      requestGpsLocation();
     });
 
     function addPost() {
@@ -538,11 +662,12 @@
       const fish = document.getElementById('catchFish').value.trim();
       const weight = document.getElementById('catchWeight').value.trim() || '1 كيلو';
       if (!fish) { alert('اكتب نوع السمك الأول يا ريس'); return; }
+      const d = dailyForecast[0] || { wave: '0.8 m', windText: 'شمالية غربية 13 كم/س' };
       const list = document.getElementById('postsList');
       const div = document.createElement('div');
       div.className = 'post';
       div.innerHTML = `<div class="post-head"><span>${name}</span><span class="badge badge-cyan">${fish} × 1</span></div>
-        <div class="post-meta">📍 إسكندرية • موج 0.8م • هوا شمالي غربي 13 كم/س</div>
+        <div class="post-meta">📍 إسكندرية • موج ${d.wave} • هوا ${d.windText}</div>
         <p style="font-size:13px;">الوزن: ${weight} — عاش يا بطل، بالهنا والشفا!</p>`;
       list.prepend(div);
       document.getElementById('catchFish').value = '';
