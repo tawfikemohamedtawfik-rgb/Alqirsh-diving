@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-qirsh-pwa-v5';
+const CACHE_NAME = 'al-qirsh-pwa-v6';
 const ASSETS = [
   './',
   './index.html',

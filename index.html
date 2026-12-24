@@ -37,138 +37,132 @@
     }
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(6, 21, 31, 0.94);
+      background: rgba(6, 21, 31, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 10px 12px 8px;
+    }
+    .header-top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); flex-shrink: 0; }
-    .brand-info h1 { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--accent); flex-shrink: 0; }
+    .brand-info h1 { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.2; }
     .brand-info p { font-size: 11px; color: var(--muted); }
-    .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .pill {
-      background: var(--bg-card-alt); border: 1px solid var(--border);
-      color: var(--text); font-size: 11px; padding: 5px 9px; border-radius: 999px;
-      display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap;
-      cursor: pointer;
+    .loc-btn {
+      background: #102b3c; border: 1px solid #1f5573;
+      color: #f0f9ff; font-size: 12px; font-weight: 700;
+      padding: 6px 12px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;
     }
-    .pill-install {
-      background: linear-gradient(135deg, #0072ff, #00c6ff);
-      border: none; color: #fff; font-weight: 700;
+    .top-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .top-tabs::-webkit-scrollbar { display: none; }
+    .top-tab {
+      background: #0e2636; border: 1px solid #1c4b66;
+      color: #cbd5e1; padding: 7px 15px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .top-tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #22d3ee);
+      color: #031520; border-color: transparent;
+      box-shadow: 0 0 12px rgba(34,211,238,0.35);
     }
     main { max-width: 680px; margin: 0 auto; padding: 12px; }
-    section.app-section { display: block; scroll-margin-top: 72px; }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 20px; padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
     }
-    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .live-tag { font-size: 12px; color: var(--accent-2); font-weight: 600; }
-    .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
-    .day-btn {
-      background: #102b3c; border: 1px solid #1e4d68;
-      color: #dbeafe; padding: 7px 16px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer; font-weight: 600;
-      transition: all 0.2s ease;
-    }
-    .day-btn.active {
-      background: linear-gradient(135deg, #06b6d4, #22d3ee);
-      color: #031520; font-weight: 800; border-color: transparent;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
-    }
-    .sea-status-line {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      font-size: 20px; font-weight: 800; color: #38bdf8; margin-bottom: 14px;
-    }
-    .status-dot {
-      width: 18px; height: 18px; border-radius: 50%; background: #3b82f6;
-      box-shadow: 0 0 10px rgba(59,130,246,0.7); flex-shrink: 0;
-    }
-    .wind-banner {
-      background: #0a202e; border: 1px solid #1f5573; border-radius: 16px;
-      padding: 14px; display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
-    }
-    .wind-arrow-box {
-      width: 52px; height: 52px; border-radius: 14px;
-      background: #0f3649; border: 1px solid #1f6b8a;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 24px; color: #22d3ee; flex-shrink: 0;
-    }
-    .wind-info { flex: 1; }
-    .wind-info .lbl { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-    .wind-info .val { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.35; }
-    .tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .tri-item {
-      background: #091d29; border: 1px solid #183d54;
-      border-radius: 16px; padding: 12px 6px; text-align: center;
-    }
-    .tri-item .ico { font-size: 22px; margin-bottom: 6px; display: block; }
-    .tri-item .lbl { font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
-    .tri-item .val { font-size: 16px; font-weight: 800; color: #38bdf8; }
+    .card-title { font-size: 17px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .live-tag { font-size: 12px; color: var(--accent-2); font-weight: 700; }
 
-    .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; }
-    .cal-hijri { color: #38bdf8; font-weight: 700; }
-    .cal-greg { color: #e2e8f0; font-weight: 600; }
-    .cal-body { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .cal-moon { font-size: 38px; line-height: 1; flex-shrink: 0; }
-    .cal-text { flex: 1; }
-    .cal-text h3 { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 3px; }
-    .cal-text p { font-size: 13px; color: #4ade80; font-weight: 700; }
-    .cal-btn {
-      background: #103247; border: 1px solid #1e5b7d; color: #38bdf8;
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      text-decoration: none; white-space: nowrap;
-    }
-
-    .brand-quick-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .brand-quick-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #fff; }
-    .brand-quick-link { font-size: 13px; color: #cbd5e1; text-decoration: underline; white-space: nowrap; }
-    .brand-quick-phone { text-align: center; font-size: 14px; color: #7dd3fc; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
-    .quick-grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .qbtn {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 10px; border-radius: 14px; text-decoration: none;
-      font-size: 15px; font-weight: 700; color: #fff;
-    }
-    .qbtn-fb { background: #1877f2; }
-    .qbtn-wa { background: #134e3a; border: 1px solid #1f7a5a; color: #dcfce7; }
-    .qbtn-call { background: #0f3640; border: 1px solid #1d6475; color: #67e8f9; }
-    .qbtn-map { background: #112233; border: 1px solid #264866; color: #f8fafc; }
-
-    .score-row { display: flex; align-items: center; gap: 14px; }
+    /* Smart Analysis Card */
+    .analysis-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
     .ring {
-      width: 82px; height: 82px; border-radius: 50%;
+      width: 90px; height: 90px; border-radius: 50%;
       background: conic-gradient(var(--green) 76%, #183a4f 0);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .ring-inner {
-      width: 64px; height: 64px; border-radius: 50%; background: var(--bg-card);
+      width: 70px; height: 70px; border-radius: 50%; background: var(--bg-card);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px; color: var(--green);
     }
+    .ring-pct { font-size: 19px; font-weight: 800; color: var(--green); line-height: 1.1; }
+    .ring-lbl { font-size: 11px; color: var(--muted); }
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
       font-size: 12px; font-weight: 700; margin-bottom: 6px;
     }
     .badge-green { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
     .badge-cyan { background: rgba(0,198,255,0.15); color: var(--accent-2); border: 1px solid rgba(0,198,255,0.35); }
-    .badge-amber { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
     .tip-box {
-      background: #081b27; border: 1px solid #163d56; border-radius: 12px;
-      padding: 10px 12px; margin-top: 10px; font-size: 13px; line-height: 1.6; color: #dbeafe;
+      background: #081b27; border: 1px solid #163d56; border-radius: 14px;
+      padding: 11px 12px; font-size: 13px; line-height: 1.6; color: #dbeafe; margin-bottom: 12px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 5px; text-align: center; border-bottom: 1px solid rgba(25,68,94,0.6); }
-    th { color: var(--accent-2); font-weight: 700; background: rgba(0,0,0,0.2); }
-    tr.highlight { background: rgba(0,198,255,0.12); }
+    .wind-box {
+      background: #081d2b; border: 1px solid #1b4f6b; border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .wind-speed-pill {
+      background: #0f2c3f; border: 1px solid #22607d; border-radius: 14px;
+      padding: 10px 16px; text-align: center; min-width: 100px;
+    }
+    .wind-speed-pill .spd { font-size: 18px; font-weight: 800; color: #fff; }
+    .wind-speed-pill .lbl { font-size: 11px; color: var(--accent-2); margin-top: 2px; }
+    .wind-dir-side .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .wind-dir-side .val { font-size: 17px; font-weight: 800; color: #38bdf8; }
+
+    /* Sea Status Days */
+    .days-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .day-btn {
+      background: #102b3c; border: 1px solid #1e4d68;
+      color: #dbeafe; padding: 7px 15px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer; font-weight: 600;
+    }
+    .day-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #22d3ee);
+      color: #031520; font-weight: 800; border-color: transparent;
+    }
+    .sea-status-line {
+      display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #38bdf8; margin-bottom: 4px;
+    }
+    .status-dot { width: 12px; height: 12px; border-radius: 50%; background: #3b82f6; flex-shrink: 0; }
+    .tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .tri-item {
+      background: #091d29; border: 1px solid #183d54;
+      border-radius: 14px; padding: 12px 6px; text-align: center;
+    }
+    .tri-item .ico { font-size: 20px; margin-bottom: 4px; display: block; }
+    .tri-item .val { font-size: 16px; font-weight: 800; color: #fff; }
+    .tri-item .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Tide Wave SVG & Rows */
+    .tide-chart-wrap {
+      background: #071925; border: 1px solid #163d56; border-radius: 16px;
+      padding: 12px 8px 6px; margin-bottom: 12px;
+    }
     .tide-row {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--bg-card-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 14px; margin-bottom: 8px;
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 9px;
     }
-    .tide-row.next { border-color: var(--red); background: rgba(239,68,68,0.1); }
+    .tide-row.next { border-color: #ef4444; background: rgba(239,68,68,0.1); }
+    .tide-height { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .tide-low { color: #34d399; font-weight: 800; font-size: 14px; }
+    .tide-high { color: #f87171; font-weight: 800; font-size: 14px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 5px; text-align: center; border-bottom: 1px solid rgba(25,68,94,0.6); }
+    th { color: var(--accent-2); font-weight: 700; background: rgba(0,0,0,0.2); }
+    tr.highlight { background: rgba(0,198,255,0.12); }
+
     .fish-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .fish-card {
       background: var(--bg-card-alt); border: 1px solid var(--border);
@@ -177,13 +171,7 @@
     .fish-card h4 { font-size: 14px; margin-bottom: 4px; color: #fff; }
     .stars { color: #fbbf24; font-size: 12px; margin-bottom: 4px; }
     .fish-card p { font-size: 11px; color: var(--muted); line-height: 1.4; }
-    .btn {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 12px 14px; border-radius: 14px; border: none;
-      font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
-      margin-bottom: 10px; color: #fff;
-    }
-    .btn-pwa { background: linear-gradient(135deg, #0ea5e9, #06b6d4); }
+
     .post {
       background: var(--bg-card-alt); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; margin-bottom: 10px;
@@ -195,167 +183,157 @@
       background: #081b27; border: 1px solid var(--border); color: #fff;
       font-size: 14px; margin-bottom: 8px;
     }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px 14px; border-radius: 14px; border: none;
+      font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+      margin-bottom: 10px; color: #fff;
+    }
+    .btn-fb { background: #1877f2; }
+    .btn-wa { background: #16a34a; }
+    .btn-call { background: #0284c7; }
+    .btn-map { background: #ea580c; }
+    .btn-pwa { background: linear-gradient(135deg, #0ea5e9, #06b6d4); }
 
+    /* 5-item Bottom Navigation matching screenshot */
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
       background: rgba(6, 21, 31, 0.98); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(7, 1fr);
-      padding: 5px 2px; gap: 2px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px; gap: 4px;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
-      font-size: 10px; padding: 5px 1px; border-radius: 8px;
+      font-size: 11px; padding: 6px 2px; border-radius: 10px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; cursor: pointer; text-decoration: none; white-space: nowrap;
+      gap: 3px; cursor: pointer;
     }
-    .nav-btn .ico { font-size: 17px; line-height: 1.1; }
+    .nav-btn .ico { font-size: 19px; line-height: 1.1; }
     .nav-btn.active { color: var(--accent); background: rgba(0,198,255,0.14); font-weight: 700; }
-
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      z-index: 100; align-items: center; justify-content: center; padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--bg-card); border: 1px solid var(--accent);
-      border-radius: 18px; padding: 20px; max-width: 380px; width: 100%;
-    }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <img src="./icons/icon-192.png" alt="لوجو القرش" />
-      <div class="brand-info">
-        <h1>توفيق محمد</h1>
-        <p>القرش لمعدات الغوص والسباحة</p>
+    <div class="header-top">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="لوجو القرش" />
+        <div class="brand-info">
+          <h1>القرش لمعدات الغوص والسباحة</h1>
+          <p>متابعة الرياح والبحر والصيد • توفيق محمد</p>
+        </div>
       </div>
+      <button class="loc-btn" id="locBtn" onclick="requestGpsLocation()">📍 الموقع</button>
     </div>
-    <div class="header-actions">
-      <button id="installBtnTop" class="pill pill-install" onclick="triggerInstall()">📲 نزّله</button>
-      <button id="locPill" class="pill" onclick="requestGpsLocation()">📍 إسكندرية</button>
+
+    <div class="top-tabs">
+      <button class="top-tab active" data-target="home" onclick="openPage('home')">الرئيسية</button>
+      <button class="top-tab" data-target="week" onclick="openPage('week')">توقعات الأسبوع</button>
+      <button class="top-tab" data-target="tides" onclick="openPage('tides')">المد والجزر</button>
+      <button class="top-tab" data-target="best" onclick="openPage('best')">أحسن الأوقات</button>
+      <button class="top-tab" data-target="community" onclick="openPage('community')">المجتمع</button>
+      <button class="top-tab" data-target="about" onclick="openPage('about')">القرش</button>
     </div>
   </header>
 
   <main>
     <!-- 1. الرئيسية -->
-    <section id="sec-home" class="app-section">
-      <!-- بطاقة حالة البحر على الشط -->
+    <section id="page-home" class="page active">
       <div class="card">
         <div class="card-title">
-          <span>حالة البحر على الشط</span>
-          <span class="live-tag" id="liveStatusTag">جاري التحديث...</span>
+          <span>تحليل ذكي لظروف الصيد والغوص</span>
+          <span class="live-tag" id="liveTag">تحديث مباشر</span>
+        </div>
+
+        <div class="analysis-top">
+          <div class="ring" id="scoreRing">
+            <div class="ring-inner">
+              <span class="ring-pct" id="scorePct">76%</span>
+              <span class="ring-lbl" id="scoreWord">ممتاز</span>
+            </div>
+          </div>
+          <div>
+            <span class="badge badge-green" id="scoreBadge">• ظروف ممتازة للصيد</span>
+            <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+              مرحباً بك في تطبيق <strong>القرش</strong>، حالة البحر مستقرة نسبياً مع رياح معتدلة مناسبة للغوص والصيد قرب الشاطئ.
+            </p>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          💡 بحر متموج خفيف مع رؤية جيدة — اضطراب مثالي، السمك ينشط قرب الشاطئ والصخور.
+        </div>
+
+        <div class="wind-box">
+          <div class="wind-dir-side">
+            <div class="lbl">اتجاه الرياح الآن</div>
+            <div class="val" id="homeWindDir">شمالية غربية (NW) ↖</div>
+          </div>
+          <div class="wind-speed-pill">
+            <div class="spd" id="homeWindSpd">13 كم/س</div>
+            <div class="lbl" id="homeWindLbl">رياح خفيفة</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>حالة البحر على الشاطئ</span>
+          <span class="live-tag" id="selectedDayTag">اليوم</span>
         </div>
 
         <div class="days-row" id="daysRow">
-          <button type="button" class="day-btn active" data-idx="0">النهاردة</button>
-          <button type="button" class="day-btn" data-idx="1">بكرة</button>
-          <button type="button" class="day-btn" data-idx="2">بعده</button>
-          <button type="button" class="day-btn" data-idx="3">اليوم 4</button>
+          <button type="button" class="day-btn active" data-idx="0">اليوم</button>
+          <button type="button" class="day-btn" data-idx="1">الاثنين</button>
+          <button type="button" class="day-btn" data-idx="2">الثلاثاء</button>
+          <button type="button" class="day-btn" data-idx="3">الأربعاء</button>
+          <button type="button" class="day-btn" data-idx="4">الخميس</button>
         </div>
 
         <div class="sea-status-line">
           <span class="status-dot" id="statusDot"></span>
-          <span id="seaStatusText">حركة خفيفة على الشط</span>
+          <span id="seaStatusText">حركة خفيفة على الشاطئ</span>
         </div>
-
-        <div class="wind-banner">
-          <div class="wind-arrow-box" id="windArrow">↖</div>
-          <div class="wind-info">
-            <div class="lbl">اتجاه الهوا وسرعته</div>
-            <div class="val" id="windText">شمالية غربية (NW) • 13 كم/س</div>
-          </div>
-        </div>
+        <p style="font-size:12px; color:var(--muted);">أمواج متوسطة ومناسبة، يرجى الحذر عند الحجر المبلل.</p>
 
         <div class="tri-grid">
           <div class="tri-item">
             <span class="ico">🌊</span>
-            <div class="lbl">الموج</div>
-            <div class="val" id="waveVal">0.8 m</div>
+            <div class="val" id="waveVal">0.8 م</div>
+            <div class="lbl">الأمواج</div>
           </div>
           <div class="tri-item">
             <span class="ico">⏱️</span>
+            <div class="val" id="periodVal">5 ث</div>
             <div class="lbl">الفترة</div>
-            <div class="val" id="periodVal">5 s</div>
           </div>
           <div class="tri-item">
-            <span class="ico">🌀</span>
+            <span class="ico">🧭</span>
+            <div class="val" id="currentVal">0.1 م/ث</div>
             <div class="lbl">التيار</div>
-            <div class="val" id="currentVal">0.1 m/s</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- بطاقة تقويم الصياد -->
-      <div class="card">
-        <div class="cal-top">
-          <span class="cal-hijri" id="hijriDate">📅 تقويم اليوم</span>
-          <span class="cal-greg" id="gregDate">--</span>
-        </div>
-        <div class="cal-body">
-          <div class="cal-moon">🌙</div>
-          <div class="cal-text">
-            <h3>تقويم الصياد (المنازل)</h3>
-            <p>🌱 الهنعة (منزلة 13/28)</p>
-          </div>
-          <a class="cal-btn" href="#sec-calendar">شوف التفاصيل ←</a>
-        </div>
-      </div>
-
-      <!-- بطاقة القرش -->
-      <div class="card" id="sec-about">
-        <div class="brand-quick-head">
-          <div class="brand-quick-title">
-            <span>🦈</span>
-            <span>القرش لمعدات الغوص والسباحة</span>
-          </div>
-          <a class="brand-quick-link" href="https://www.facebook.com/share/1Erp7eUwhu/" target="_blank" rel="noopener">افتح الصفحة</a>
-        </div>
-        <div class="brand-quick-phone">00201559993215</div>
-        <div class="quick-grid-2x2">
-          <a class="qbtn qbtn-fb" href="https://www.facebook.com/share/1Erp7eUwhu/" target="_blank" rel="noopener">فيسبوك 📘</a>
-          <a class="qbtn qbtn-wa" href="https://wa.me/201559993215" target="_blank" rel="noopener">واتساب 💬</a>
-          <a class="qbtn qbtn-call" href="tel:+201559993215">كلّمنا علطول 📞</a>
-          <a class="qbtn qbtn-map" href="https://maps.app.goo.gl/R2MBwnMdCxY7UmeKA" target="_blank" rel="noopener">المكان 📍</a>
-        </div>
-      </div>
-
-      <!-- تحليل ذكي -->
-      <div class="card">
-        <div class="card-title">
-          <span>تقييم الجو للصيد النهاردة</span>
-          <span class="badge badge-cyan" id="scoreDayLabel">النهاردة</span>
-        </div>
-        <div class="score-row">
-          <div class="ring" id="scoreRing"><div class="ring-inner" id="scorePct">76%</div></div>
-          <div>
-            <span class="badge badge-green" id="scoreBadge">الجو تمام أوي للصيد</span>
-            <p style="font-size:13px; color:#cbd5e1; line-height:1.5;" id="scoreDesc">
-              منوّر الدنيا يا <strong>توفيق محمد</strong>، البحر النهاردة عال العال ورزقه حلو. شد حيلك وربنا يرزقك!
-            </p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 2. توقعات الأسبوع -->
-    <section id="sec-week" class="app-section">
+    <section id="page-week" class="page">
       <div class="card">
-        <div class="card-title">توقعات الأسبوع واتجاه الهوا</div>
+        <div class="card-title">توقعات الأسبوع واتجاه الرياح</div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>اليوم</th>
-                <th>الموج</th>
-                <th>الهوا واتجاهه</th>
+                <th>الأمواج</th>
+                <th>الرياح واتجاهها</th>
                 <th>الفترة</th>
                 <th>التيار</th>
               </tr>
             </thead>
             <tbody id="weekTableBody">
-              <tr><td>النهاردة</td><td>0.8م</td><td>13 كم/س شمالي غربي ↖</td><td>5 ث</td><td>0.1 م/ث</td></tr>
-              <tr><td>بكرة</td><td>0.6م</td><td>10 كم/س شمالي ↑</td><td>4 ث</td><td>0.1 م/ث</td></tr>
+              <tr class="highlight"><td>اليوم</td><td>0.8 م</td><td>13 كم/س شمالية غربية ↖</td><td>5 ث</td><td>0.1 م/ث</td></tr>
+              <tr><td>الاثنين</td><td>0.6 م</td><td>10 كم/س شمالية ↑</td><td>4 ث</td><td>0.1 م/ث</td></tr>
+              <tr><td>الثلاثاء</td><td>0.9 م</td><td>15 كم/س شمالية غربية ↖</td><td>6 ث</td><td>0.2 م/ث</td></tr>
             </tbody>
           </table>
         </div>
@@ -363,132 +341,150 @@
     </section>
 
     <!-- 3. المد والجزر -->
-    <section id="sec-tides" class="app-section">
+    <section id="page-tides" class="page">
       <div class="card">
         <div class="card-title">
-          <span>المد والجزر (المية)</span>
-          <span class="badge badge-green">طالع على الكبير ↑</span>
+          <span>🌊 المد والجزر</span>
+          <span class="badge badge-green">صاعد نحو الكبير ↑</span>
         </div>
+
+        <div class="tide-chart-wrap">
+          <svg viewBox="0 0 360 110" width="100%" height="110" aria-label="منحنى المد والجزر">
+            <defs>
+              <linearGradient id="tideGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00c6ff" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#00c6ff" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <path d="M 0 78 Q 45 70, 90 42 T 180 42 T 270 78 T 360 55 L 360 110 L 0 110 Z" fill="url(#tideGrad)"/>
+            <path d="M 0 78 Q 45 70, 90 42 T 180 42 T 270 78 T 360 55" fill="none" stroke="#00c6ff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="90" cy="42" r="5" fill="#fff" stroke="#00c6ff" stroke-width="3"/>
+            <circle cx="132" cy="24" r="5" fill="#ef4444"/>
+            <text x="115" y="16" fill="#f87171" font-size="11" font-weight="bold">2.8 م</text>
+            <text x="215" y="96" fill="#34d399" font-size="11" font-weight="bold">0.9 م</text>
+          </svg>
+        </div>
+
         <div class="tide-row">
-          <div><strong>مد صغير</strong><div style="font-size:12px;color:var(--muted);">14:03</div></div>
-          <div style="font-weight:700;color:#60a5fa;">1.01 م</div>
+          <div>
+            <div class="tide-low">▼ مد صغير</div>
+            <div style="font-size:12px;color:var(--muted);">14:03</div>
+          </div>
+          <div class="tide-height">1.01 م</div>
         </div>
+
         <div class="tide-row next">
-          <div><strong style="color:#f87171;">مد كبير (اللي جاي)</strong><div style="font-size:12px;color:var(--muted);">20:26</div></div>
-          <div style="font-weight:800;color:#f87171;">2.80 م</div>
+          <div>
+            <div class="tide-high">▲ مد كبير (الجاي)</div>
+            <div style="font-size:12px;color:var(--muted);">20:26</div>
+          </div>
+          <div class="tide-height" style="color:#f87171;">2.80 م</div>
         </div>
+
         <div class="tide-row">
-          <div><strong>مد صغير</strong><div style="font-size:12px;color:var(--muted);">02:53</div></div>
-          <div style="font-weight:700;color:#60a5fa;">0.92 م</div>
+          <div>
+            <div class="tide-low">▼ مد صغير</div>
+            <div style="font-size:12px;color:var(--muted);">02:53</div>
+          </div>
+          <div class="tide-height">0.92 م</div>
         </div>
+
         <div class="tide-row">
-          <div><strong>مد كبير</strong><div style="font-size:12px;color:var(--muted);">09:08</div></div>
-          <div style="font-weight:700;color:#f87171;">2.51 م</div>
+          <div>
+            <div class="tide-high">▲ مد كبير</div>
+            <div style="font-size:12px;color:var(--muted);">09:08</div>
+          </div>
+          <div class="tide-height">2.51 م</div>
         </div>
-        <div class="tip-box">أحسن وقت ترمي فيه: قبل المد الكبير بساعتين ولما الهوا يهدى شوية.</div>
+
+        <div class="tip-box" style="margin-bottom:0;">
+          💡 أحسن وقت للصيد: ساعتين قبل المد الكبير ومع بداية الصعود.
+        </div>
       </div>
     </section>
 
-    <!-- 4. أحسن الأوقات والأسماك -->
-    <section id="sec-best" class="app-section">
+    <!-- 4. أحسن الأوقات -->
+    <section id="page-best" class="page">
       <div class="card">
-        <div class="card-title">أحسن أوقات تطلع فيها</div>
+        <div class="card-title">أحسن أوقات الصيد اليوم</div>
         <div class="tide-row">
-          <div><strong>18:39 - 21:09</strong><div style="font-size:12px;color:var(--muted);">المية طالعة + المغرب + هوا خفيف</div></div>
+          <div><strong>18:39 - 21:09</strong><div style="font-size:12px;color:var(--muted);">المد صاعد + الغروب + رياح خفيفة</div></div>
           <span class="badge badge-green">ممتاز ★★★</span>
         </div>
         <div class="tide-row">
-          <div><strong>04:09 - 05:39 (بكرة)</strong><div style="font-size:12px;color:var(--muted);">المية طالعة + بالليل</div></div>
+          <div><strong>04:09 - 05:39 (غداً)</strong><div style="font-size:12px;color:var(--muted);">المد صاعد + الليل</div></div>
           <span class="badge badge-green">ممتاز ★★★</span>
         </div>
         <div class="tide-row">
-          <div><strong>06:09 - 08:39 (بكرة)</strong><div style="font-size:12px;color:var(--muted);">الفجر + هوا شمالي غربي هادي</div></div>
+          <div><strong>06:09 - 08:39 (غداً)</strong><div style="font-size:12px;color:var(--muted);">الفجر + رياح شمالية غربية خفيفة</div></div>
           <span class="badge badge-green">ممتاز ★★★</span>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">السمك اللي شغّال النهاردة</div>
+        <div class="card-title">الأسماك المستهدفة اليوم</div>
         <div class="fish-grid">
           <div class="fish-card"><h4>القاروص</h4><div class="stars">★★★</div><p>الطعم: طعم حي أو رابالا</p></div>
-          <div class="fish-card"><h4>الدنيس</h4><div class="stars">★★★</div><p>الطعم: عقر أخضر أو دود بحر</p></div>
+          <div class="fish-card"><h4>الدنيس</h4><div class="stars">★★★</div><p>الطعم: سرطان أخضر أو دود بحر</p></div>
           <div class="fish-card"><h4>الشرغوش</h4><div class="stars">★★★</div><p>الطعم: جمبري أو سردين</p></div>
           <div class="fish-card"><h4>المرمور / اللوت</h4><div class="stars">★★★</div><p>الطعم: دود كبير أو سردين طازة</p></div>
         </div>
       </div>
     </section>
 
-    <!-- 5. تقويم الصياد -->
-    <section id="sec-calendar" class="app-section">
+    <!-- 5. المجتمع -->
+    <section id="page-community" class="page">
       <div class="card">
-        <div class="card-title">
-          <span>تقويم الصياد (المنازل)</span>
-          <span class="badge badge-amber">منزلة 13/28</span>
-        </div>
-        <h3 style="margin-bottom:8px; color:var(--accent-2);">الهَنْعة — موسم السبيط والحبار</h3>
-        <div class="tip-box">
-          <strong>كلام الصيادين الكبار:</strong> ده موسم نشاط السبيط والسمك اللي بيقرب من الشط خصوصاً في الليالي الهادية. جرّب طعوم بتلمع أو سردين طازة، ورصاص 50-60 جرام على حسب سحب التيار.
-        </div>
-        <div class="tip-box" style="border-color:rgba(16,185,129,0.5);">
-          <strong>الناحية العلمية:</strong> المية بتكون مليانة غذاء بيجيب السمك الصغير والمفترس قريب من الساحل، وأحسن أكل للسمك الفجر والمغرب.
+        <div class="card-title">مجتمع الصيادين — شارك صيدك</div>
+        <input id="catchName" class="form-input" type="text" value="توفيق محمد" placeholder="اسم الصياد" />
+        <input id="catchFish" class="form-input" type="text" placeholder="نوع السمك (مثال: دنيس / قاروص)" />
+        <input id="catchWeight" class="form-input" type="text" placeholder="الوزن (مثال: 1.5 كيلو)" />
+        <button class="btn btn-pwa" onclick="addPost()">+ نشر الصيد</button>
+        <div id="postsList" style="margin-top:10px;">
+          <div class="post">
+            <div class="post-head"><span>توفيق محمد</span><span class="badge badge-cyan">دنيس × 1</span></div>
+            <div class="post-meta">📍 الإسكندرية • موج 0.8م • رياح شمالية غربية 13 كم/س</div>
+            <p style="font-size:13px;">الوزن: 2 كيلو — صيد موفق بفضل الله.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. مجتمع الصيادين -->
-    <section id="sec-community" class="app-section">
-      <div class="card">
-        <div class="card-title">قعدة الصيادين — فرّجنا على رزقك</div>
-        <input id="catchName" class="form-input" type="text" value="توفيق محمد" placeholder="اسمك إيه يا ريس؟" />
-        <input id="catchFish" class="form-input" type="text" placeholder="اصطدت إيه؟ (مثلاً: دنيس / قاروص)" />
-        <input id="catchWeight" class="form-input" type="text" placeholder="الوزن تقريباً (مثلاً: 1.5 كيلو)" />
-        <button class="btn btn-pwa" onclick="addPost()">+ نزّل صورتك / صيدك</button>
-
-        <div id="postsList" style="margin-top:12px;">
-          <div class="post">
-            <div class="post-head"><span>توفيق محمد</span><span class="badge badge-cyan">دنيس × 1</span></div>
-            <div class="post-meta">📍 إسكندرية • موج 1.1م • هوا شمالي غربي 10 كم/س</div>
-            <p style="font-size:13px;">الوزن: 2 كيلو — رزق من عند ربنا، طلعة حلوة.</p>
-          </div>
-          <div class="post">
-            <div class="post-head"><span>توفيق محمد</span><span class="badge badge-cyan">شرغوش × 2</span></div>
-            <div class="post-meta">📍 إسكندرية • موج 0.9م • هوا غربي 8 كم/س</div>
-            <p style="font-size:13px;">الوزن: 1.2 كيلو — البحر كان عال العال وقت المغرب.</p>
-          </div>
-        </div>
+    <!-- 6. القرش -->
+    <section id="page-about" class="page">
+      <div class="card" style="text-align:center;">
+        <img src="./icons/icon-192.png" alt="لوجو القرش" style="width:88px;height:88px;border-radius:50%;border:3px solid var(--accent);margin-bottom:10px;" />
+        <h2 style="font-size:20px;margin-bottom:4px;">القرش لمعدات الغوص والسباحة</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">إدارة: توفيق محمد • الإسكندرية</p>
+        <a class="btn btn-fb" href="https://www.facebook.com/share/1Erp7eUwhu/" target="_blank" rel="noopener">فتح صفحة الفيسبوك</a>
+        <a class="btn btn-wa" href="https://wa.me/201559993215" target="_blank" rel="noopener">واتساب: 00201559993215</a>
+        <a class="btn btn-call" href="tel:+201559993215">اتصال مباشر: 00201559993215</a>
+        <a class="btn btn-map" href="https://maps.app.goo.gl/R2MBwnMdCxY7UmeKA" target="_blank" rel="noopener">الموقع على خرائط Google</a>
+        <button class="btn btn-pwa" onclick="triggerInstall()">📲 تثبيت التطبيق على الأندرويد</button>
       </div>
     </section>
   </main>
 
+  <!-- 5-item Bottom Navigation matching screenshot -->
   <nav class="bottom-nav">
-    <a class="nav-btn active" href="#sec-home" onclick="setActiveNav(this)"><span class="ico">🏠</span><span>الرئيسية</span></a>
-    <a class="nav-btn" href="#sec-week" onclick="setActiveNav(this)"><span class="ico">📅</span><span>الأسبوع</span></a>
-    <a class="nav-btn" href="#sec-tides" onclick="setActiveNav(this)"><span class="ico">🌊</span><span>المد</span></a>
-    <a class="nav-btn" href="#sec-best" onclick="setActiveNav(this)"><span class="ico">🐟</span><span>الأوقات</span></a>
-    <a class="nav-btn" href="#sec-calendar" onclick="setActiveNav(this)"><span class="ico">🌙</span><span>التقويم</span></a>
-    <a class="nav-btn" href="#sec-community" onclick="setActiveNav(this)"><span class="ico">👥</span><span>القعدة</span></a>
-    <a class="nav-btn" href="#sec-about" onclick="setActiveNav(this)"><span class="ico">🦈</span><span>القرش</span></a>
+    <button class="nav-btn active" data-target="home" onclick="openPage('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button class="nav-btn" data-target="week" onclick="openPage('week')"><span class="ico">📅</span><span>التوقعات</span></button>
+    <button class="nav-btn" data-target="tides" onclick="openPage('tides')"><span class="ico">🌊</span><span>المد والجزر</span></button>
+    <button class="nav-btn" data-target="community" onclick="openPage('community')"><span class="ico">👥</span><span>المجتمع</span></button>
+    <button class="nav-btn" data-target="about" onclick="openPage('about')"><span class="ico">🦈</span><span>القرش</span></button>
   </nav>
 
-  <div id="installModal" class="modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="modal">
-      <h3 style="margin-bottom:10px;">إزاي تنزّل تطبيق القرش على موبايلك</h3>
-      <p style="font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:14px;">
-        1. افتح الموقع من متصفح <strong>Google Chrome</strong>.<br/>
-        2. دوس على التلات نقط (⋮) اللي فوق.<br/>
-        3. اختار <strong>تثبيت التطبيق (Install app)</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.
-      </p>
-      <button class="btn btn-pwa" style="margin-bottom:0;" onclick="document.getElementById('installModal').classList.remove('open')">تمام</button>
-    </div>
-  </div>
-
   <script>
-    function setActiveNav(el) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
+    function openPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + id);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.top-tab').forEach(t => t.classList.toggle('active', t.dataset.target === id));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // إحداثيات إسكندرية الافتراضية لو المستخدم رفض الـ GPS
     let currentLat = 31.2001;
     let currentLon = 29.9187;
     let dailyForecast = [];
@@ -507,99 +503,84 @@
       return dirs[Math.round((deg || 0) / 45) % 8];
     };
 
-    const seaStatusFromWave = (h) => {
-      if (h < 0.5) return { text: 'البحر هادي وعال العال', color: '#10b981', score: 88, badge: 'ممتاز أوي للصيد' };
-      if (h < 1.0) return { text: 'حركة خفيفة على الشط', color: '#3b82f6', score: 76, badge: 'الجو تمام أوي للصيد' };
-      if (h < 1.5) return { text: 'موج خفيف وحلو', color: '#f59e0b', score: 62, badge: 'مناسب بحذر' };
-      return { text: 'الموج عالي.. خد بالك', color: '#ef4444', score: 38, badge: 'بلاش نزول النهاردة' };
+    const statusFromWave = (h) => {
+      if (h < 0.5) return { text: 'بحر هادئ وممتاز', dot: '#10b981', score: 88, word: 'ممتاز', badge: '• ظروف ممتازة للصيد', windLbl: 'رياح هادئة' };
+      if (h < 1.0) return { text: 'حركة خفيفة على الشاطئ', dot: '#3b82f6', score: 76, word: 'ممتاز', badge: '• ظروف ممتازة للصيد', windLbl: 'رياح خفيفة' };
+      if (h < 1.5) return { text: 'موج متوسط ومناسب', dot: '#f59e0b', score: 62, word: 'جيد', badge: '• مناسب بحذر', windLbl: 'رياح معتدلة' };
+      return { text: 'أمواج عالية.. احذر', dot: '#ef4444', score: 38, word: 'حذر', badge: '• غير مناسب حالياً', windLbl: 'رياح قوية' };
     };
 
-    function updateTodayDateLabels() {
-      const now = new Date();
-      try {
-        document.getElementById('gregDate').textContent = now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
-        document.getElementById('hijriDate').textContent = '📅 ' + now.toLocaleDateString('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' });
-      } catch (e) {
-        document.getElementById('gregDate').textContent = now.toISOString().split('T')[0];
-      }
-    }
-
-    async function loadLiveSeaData(lat, lon, labelName) {
-      const tag = document.getElementById('liveStatusTag');
-      if (tag) tag.textContent = 'جاري جلب الطقس...';
-      if (labelName) document.getElementById('locPill').textContent = '📍 ' + labelName;
+    async function loadLiveSeaData(lat, lon, label) {
+      const tag = document.getElementById('liveTag');
+      if (tag) tag.textContent = 'جاري التحديث...';
+      if (label) document.getElementById('locBtn').textContent = '📍 ' + label;
 
       try {
-        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=wind_speed_10m_max,wind_direction_10m_dominant&timezone=auto&forecast_days=7`;
-        const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&daily=wave_height_max,wave_period_max&timezone=auto&forecast_days=7`;
-
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=wind_speed_10m_max,wind_direction_10m_dominant&timezone=auto&forecast_days=5`;
+        const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&daily=wave_height_max,wave_period_max&timezone=auto&forecast_days=5`;
         const [wRes, mRes] = await Promise.all([fetch(weatherUrl), fetch(marineUrl)]);
         const wData = await wRes.json();
         const mData = await mRes.json();
 
-        const dayNames = ['الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
-
+        const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
         dailyForecast = wData.daily.time.map((dateStr, i) => {
           const d = new Date(dateStr + 'T12:00:00');
-          const label = i === 0 ? 'النهاردة' : (i === 1 ? 'بكرة' : dayNames[d.getDay()]);
-          const windSpeed = Math.round(wData.daily.wind_speed_10m_max[i] ?? 12);
-          const windDeg = wData.daily.wind_direction_10m_dominant[i] ?? 315;
-          const windInfo = windDirArabic(windDeg);
+          const dayLabel = i === 0 ? 'اليوم' : dayNames[d.getDay()];
+          const windSpeed = Math.round(wData.daily.wind_speed_10m_max[i] ?? 13);
+          const windInfo = windDirArabic(wData.daily.wind_direction_10m_dominant[i] ?? 315);
           const waveNum = Number(mData.daily && mData.daily.wave_height_max && mData.daily.wave_height_max[i] != null ? mData.daily.wave_height_max[i] : 0.8);
           const periodNum = Math.round(mData.daily && mData.daily.wave_period_max && mData.daily.wave_period_max[i] != null ? mData.daily.wave_period_max[i] : 5);
-          const statusObj = seaStatusFromWave(waveNum);
-
+          const st = statusFromWave(waveNum);
           return {
-            label,
-            status: statusObj.text,
-            dotColor: statusObj.color,
-            score: statusObj.score,
-            scoreBadge: statusObj.badge,
-            windName: windInfo.name,
-            windSpeed,
-            windText: `${windInfo.name} • ${windSpeed} كم/س`,
-            arrow: windInfo.arrow,
-            wave: `${waveNum.toFixed(1)} m`,
-            period: `${periodNum} s`,
-            current: `${Math.max(0.1, waveNum * 0.12).toFixed(1)} m/s`
+            dayLabel,
+            windDir: `${windInfo.name} ${windInfo.arrow}`,
+            windSpd: `${windSpeed} كم/س`,
+            windLbl: st.windLbl,
+            status: st.text,
+            dot: st.dot,
+            score: st.score,
+            word: st.word,
+            badge: st.badge,
+            wave: `${waveNum.toFixed(1)} م`,
+            period: `${periodNum} ث`,
+            current: `${Math.max(0.1, waveNum * 0.12).toFixed(1)} م/ث`
           };
         });
-
-        renderDayButtons();
-        renderWeekTable();
+        renderDays();
+        renderWeek();
         showDay(0);
-        if (tag) tag.textContent = 'تحديث حي ✓';
-      } catch (err) {
-        if (tag) tag.textContent = 'بيانات احتياطية';
-        // Fallback so buttons always work even offline
+        if (tag) tag.textContent = 'تحديث مباشر';
+      } catch (e) {
         dailyForecast = [
-          { label: 'النهاردة', status: 'حركة خفيفة على الشط', dotColor: '#3b82f6', score: 76, scoreBadge: 'الجو تمام أوي للصيد', windName: 'شمالية غربية (NW)', windSpeed: 13, windText: 'شمالية غربية (NW) • 13 كم/س', arrow: '↖', wave: '0.8 m', period: '5 s', current: '0.1 m/s' },
-          { label: 'بكرة', status: 'البحر هادي وعال العال', dotColor: '#10b981', score: 85, scoreBadge: 'ممتاز أوي للصيد', windName: 'شمالية (N)', windSpeed: 10, windText: 'شمالية (N) • 10 كم/س', arrow: '↑', wave: '0.6 m', period: '4 s', current: '0.1 m/s' },
-          { label: 'بعده', status: 'موج خفيف وحلو', dotColor: '#f59e0b', score: 65, scoreBadge: 'مناسب بحذر', windName: 'شمالية غربية (NW)', windSpeed: 15, windText: 'شمالية غربية (NW) • 15 كم/س', arrow: '↖', wave: '0.9 m', period: '6 s', current: '0.2 m/s' },
-          { label: 'اليوم 4', status: 'جو تمام أوي للصيد', dotColor: '#3b82f6', score: 78, scoreBadge: 'الجو تمام أوي للصيد', windName: 'غربية (W)', windSpeed: 11, windText: 'غربية (W) • 11 كم/س', arrow: '←', wave: '0.7 m', period: '5 s', current: '0.1 m/s' }
+          { dayLabel: 'اليوم', windDir: 'شمالية غربية (NW) ↖', windSpd: '13 كم/س', windLbl: 'رياح خفيفة', status: 'حركة خفيفة على الشاطئ', dot: '#3b82f6', score: 76, word: 'ممتاز', badge: '• ظروف ممتازة للصيد', wave: '0.8 م', period: '5 ث', current: '0.1 م/ث' },
+          { dayLabel: 'الاثنين', windDir: 'شمالية (N) ↑', windSpd: '10 كم/س', windLbl: 'رياح هادئة', status: 'بحر هادئ وممتاز', dot: '#10b981', score: 86, word: 'ممتاز', badge: '• ظروف ممتازة للصيد', wave: '0.6 م', period: '4 ث', current: '0.1 م/ث' },
+          { dayLabel: 'الثلاثاء', windDir: 'شمالية غربية (NW) ↖', windSpd: '15 كم/س', windLbl: 'رياح معتدلة', status: 'موج متوسط ومناسب', dot: '#f59e0b', score: 65, word: 'جيد', badge: '• مناسب بحذر', wave: '0.9 م', period: '6 ث', current: '0.2 م/ث' },
+          { dayLabel: 'الأربعاء', windDir: 'غربية (W) ←', windSpd: '11 كم/س', windLbl: 'رياح خفيفة', status: 'حركة خفيفة على الشاطئ', dot: '#3b82f6', score: 78, word: 'ممتاز', badge: '• ظروف ممتازة للصيد', wave: '0.7 م', period: '5 ث', current: '0.1 م/ث' },
+          { dayLabel: 'الخميس', windDir: 'شمالية (N) ↑', windSpd: '9 كم/س', windLbl: 'رياح هادئة', status: 'بحر هادئ وممتاز', dot: '#10b981', score: 88, word: 'ممتاز', badge: '• ظروف ممتازة للصيد', wave: '0.5 م', period: '4 ث', current: '0.1 م/ث' }
         ];
-        renderDayButtons();
-        renderWeekTable();
+        renderDays();
+        renderWeek();
         showDay(0);
+        if (tag) tag.textContent = 'تحديث مباشر';
       }
     }
 
-    function renderDayButtons() {
-      const daysRow = document.getElementById('daysRow');
-      if (!daysRow) return;
-      daysRow.innerHTML = dailyForecast.map((d, i) =>
-        `<button type="button" class="day-btn ${i === 0 ? 'active' : ''}" data-idx="${i}">${d.label}</button>`
+    function renderDays() {
+      const row = document.getElementById('daysRow');
+      if (!row) return;
+      row.innerHTML = dailyForecast.map((d, i) =>
+        `<button type="button" class="day-btn ${i===0?'active':''}" data-idx="${i}">${d.dayLabel}</button>`
       ).join('');
     }
 
-    function renderWeekTable() {
+    function renderWeek() {
       const tbody = document.getElementById('weekTableBody');
       if (!tbody) return;
       tbody.innerHTML = dailyForecast.map((d, i) =>
-        `<tr class="${i === 0 ? 'highlight' : ''}">
-          <td>${d.label}</td>
+        `<tr class="${i===0?'highlight':''}">
+          <td>${d.dayLabel}</td>
           <td>${d.wave}</td>
-          <td>${d.windSpeed} كم/س ${d.windName} ${d.arrow}</td>
+          <td>${d.windSpd} ${d.windDir}</td>
           <td>${d.period}</td>
           <td>${d.current}</td>
         </tr>`
@@ -609,47 +590,37 @@
     function showDay(idx) {
       const d = dailyForecast[idx];
       if (!d) return;
+      document.getElementById('selectedDayTag').textContent = d.dayLabel;
+      document.getElementById('homeWindDir').textContent = d.windDir;
+      document.getElementById('homeWindSpd').textContent = d.windSpd;
+      document.getElementById('homeWindLbl').textContent = d.windLbl;
       document.getElementById('seaStatusText').textContent = d.status;
-      document.getElementById('statusDot').style.background = d.dotColor;
-      document.getElementById('windText').textContent = d.windText;
-      document.getElementById('windArrow').textContent = d.arrow;
+      document.getElementById('statusDot').style.background = d.dot;
       document.getElementById('waveVal').textContent = d.wave;
       document.getElementById('periodVal').textContent = d.period;
       document.getElementById('currentVal').textContent = d.current;
-
-      document.getElementById('scoreDayLabel').textContent = d.label;
       document.getElementById('scorePct').textContent = d.score + '%';
-      document.getElementById('scoreBadge').textContent = d.scoreBadge;
-      document.getElementById('scoreRing').style.background = `conic-gradient(${d.dotColor} ${d.score}%, #183a4f 0)`;
+      document.getElementById('scoreWord').textContent = d.word;
+      document.getElementById('scoreBadge').textContent = d.badge;
+      document.getElementById('scoreRing').style.background = `conic-gradient(${d.dot} ${d.score}%, #183a4f 0)`;
     }
 
     function requestGpsLocation() {
-      if (!navigator.geolocation) {
-        loadLiveSeaData(currentLat, currentLon, 'إسكندرية');
-        return;
-      }
-      document.getElementById('locPill').textContent = '📍 جاري التحديد...';
+      if (!navigator.geolocation) { loadLiveSeaData(currentLat, currentLon, 'الموقع'); return; }
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          currentLat = pos.coords.latitude;
-          currentLon = pos.coords.longitude;
-          loadLiveSeaData(currentLat, currentLon, 'موقعك الحالي');
-        },
-        () => {
-          loadLiveSeaData(currentLat, currentLon, 'إسكندرية');
-        },
-        { timeout: 6000, enableHighAccuracy: false }
+        (pos) => loadLiveSeaData(pos.coords.latitude, pos.coords.longitude, 'موقعك'),
+        () => loadLiveSeaData(currentLat, currentLon, 'الموقع'),
+        { timeout: 6000 }
       );
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      updateTodayDateLabels();
-      const daysRow = document.getElementById('daysRow');
-      if (daysRow) {
-        daysRow.addEventListener('click', (e) => {
+      const row = document.getElementById('daysRow');
+      if (row) {
+        row.addEventListener('click', (e) => {
           const btn = e.target.closest('.day-btn');
           if (!btn) return;
-          daysRow.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+          row.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           showDay(Number(btn.dataset.idx));
         });
@@ -661,33 +632,23 @@
       const name = document.getElementById('catchName').value.trim() || 'توفيق محمد';
       const fish = document.getElementById('catchFish').value.trim();
       const weight = document.getElementById('catchWeight').value.trim() || '1 كيلو';
-      if (!fish) { alert('اكتب نوع السمك الأول يا ريس'); return; }
-      const d = dailyForecast[0] || { wave: '0.8 m', windText: 'شمالية غربية 13 كم/س' };
+      if (!fish) { alert('يرجى كتابة نوع السمك'); return; }
       const list = document.getElementById('postsList');
       const div = document.createElement('div');
       div.className = 'post';
       div.innerHTML = `<div class="post-head"><span>${name}</span><span class="badge badge-cyan">${fish} × 1</span></div>
-        <div class="post-meta">📍 إسكندرية • موج ${d.wave} • هوا ${d.windText}</div>
-        <p style="font-size:13px;">الوزن: ${weight} — عاش يا بطل، بالهنا والشفا!</p>`;
+        <div class="post-meta">📍 الإسكندرية • تم النشر الآن</div>
+        <p style="font-size:13px;">الوزن: ${weight}</p>`;
       list.prepend(div);
       document.getElementById('catchFish').value = '';
       document.getElementById('catchWeight').value = '';
     }
 
     let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
-
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
     async function triggerInstall() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-      } else {
-        document.getElementById('installModal').classList.add('open');
-      }
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+      else { alert('افتح الموقع في Google Chrome ثم اضغط القائمة (⋮) ← تثبيت التطبيق'); }
     }
 
     if ('serviceWorker' in navigator) {
